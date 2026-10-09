@@ -8,7 +8,7 @@ Durante la chiamata non si tocca niente. Parte quando si accende il microfono e 
 
 **Prima.** Racconti a Claude di cosa si tratta (scrivendo o a voce): con chi parli, cosa vuoi ottenere, cosa sai già. Opus trasforma il racconto in un brief strutturato: punti da coprire, obiezioni probabili con le risposte, frasi pronte scritte con la tua voce, domande da fare. Lo leggi, lo correggi, è pronto.
 
-**Durante.** L'app trascrive in locale le due voci, separate alla fonte (microfono = tu, audio di sistema = l'altro). A ogni turno dell'interlocutore, e ogni 40 secondi se stai parlando da più di un minuto, Sonnet riceve solo le ultime battute e risponde in un secondo con un suggerimento di massimo 12 parole, o con niente. Quando va tutto bene, lo schermo resta vuoto.
+**Durante.** L'app trascrive in locale le due voci, separate alla fonte (microfono = tu, audio di sistema = gli altri, uno o più). A ogni turno dell'interlocutore, e ogni 40 secondi se stai parlando da più di un minuto, Sonnet riceve solo le ultime battute e risponde in un secondo con un suggerimento di massimo 12 parole, o con niente. Quando va tutto bene, lo schermo resta vuoto.
 
 **Dopo.** Opus scrive il riepilogo, cosa è andato e cosa no, i prossimi passi (e per le vendite la bozza del follow-up), e aggiorna una memoria per persona o azienda che alimenta il brief della prossima volta.
 
@@ -38,7 +38,7 @@ cd call-copilot
 scripts/run.sh
 ```
 
-Al primo avvio macOS chiede tre permessi: Microfono, Riconoscimento vocale e Registrazione schermo (serve per sentire l'audio di sistema; dopo averlo abilitato, rilancia `scripts/run.sh`). Poi, dall'icona nella barra dei menu, "Avvia ascolto": sopra la webcam compaiono le ultime parole tue (IO) e dell'interlocutore (LUI). La trascrizione finisce in `~/CallCopilot/transcripts/`, il log in `~/CallCopilot/logs/app.log`.
+Al primo avvio macOS chiede tre permessi: Microfono, Riconoscimento vocale e Registrazione schermo (serve per sentire l'audio di sistema; dopo averlo abilitato, rilancia `scripts/run.sh`). Poi, dall'icona nella barra dei menu, "Avvia ascolto": sopra la webcam compaiono le ultime parole tue (IO) e degli altri partecipanti (LORO: l'audio di sistema è un flusso solo, che siano una persona o dieci). La trascrizione finisce in `~/CallCopilot/transcripts/`, il log in `~/CallCopilot/logs/app.log`.
 
 Se l'app dice che la trascrizione locale in italiano non è disponibile: Impostazioni di Sistema → Tastiera → Dettatura, attivala e aggiungi Italiano (scarica il modello).
 

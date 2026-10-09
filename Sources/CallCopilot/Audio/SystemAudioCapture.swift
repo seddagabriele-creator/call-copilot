@@ -1,7 +1,7 @@
 import AVFoundation
 import ScreenCaptureKit
 
-/// Audio di sistema = la voce dell'interlocutore (Meet, telefono, qualsiasi app).
+/// Audio di sistema = le voci degli altri partecipanti (Meet, telefono, qualsiasi app).
 /// Passa da ScreenCaptureKit con il flusso video ridotto al minimo: ci serve solo l'audio.
 final class SystemAudioCapture: NSObject, AudioSource, SCStreamOutput, SCStreamDelegate {
     var onBuffer: ((AVAudioPCMBuffer) -> Void)?

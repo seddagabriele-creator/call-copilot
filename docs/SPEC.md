@@ -40,7 +40,7 @@ Template in `docs/briefs/`.
 
 ### Durante
 1. Il microfono si attiva (un'altra app lo sta usando) → la sessione parte: si apre una sessione Claude Code con `prompts/live.md` + il brief.
-2. Due flussi audio: microfono (= io), audio di sistema (= interlocutore). Trascrizione locale su ciascuno, separatamente.
+2. Due flussi audio: microfono (= IO), audio di sistema (= LORO: tutti gli altri partecipanti, in un flusso solo). Trascrizione locale su ciascuno, separatamente.
 3. Il rilevatore di turni segnala gli eventi (§6). A ogni evento, il ponte manda a Claude solo il delta di trascrizione dall'ultimo invio, con l'etichetta dell'evento.
 4. La risposta (JSON, vedi `docs/NUDGES.md`) va all'overlay. `none` non mostra niente.
 5. Il microfono si disattiva per più di 20 s → la sessione si chiude.
@@ -140,3 +140,4 @@ Consumo atteso: ~80 richieste piccole per ora di chiamata, con prefisso in cache
 5. Verificare in F2 che Claude Code headless usi il login con abbonamento (dovrebbe: è lo stesso binario). Fallback: chiave API.
 6. Il `monologo` serve anche nelle vendite, o solo nei colloqui? Da capire sul campo.
 7. Eco: senza cuffie il microfono sente anche l'altra voce. Se capita spesso, F2 può tacitare il flusso "io" mentre l'audio di sistema ha energia.
+8. Più persone dall'altra parte: l'audio di sistema non distingue chi parla, quindi la trascrizione dice LORO e il modello ragiona sul contenuto, non sulla persona. Nelle riunioni interne sapere chi ha detto cosa servirebbe: possibile in futuro con una diarizzazione locale, o leggendo da Meet il nome di chi ha il microfono attivo.

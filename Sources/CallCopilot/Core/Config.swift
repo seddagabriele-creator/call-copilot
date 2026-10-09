@@ -4,8 +4,9 @@ import Foundation
 enum Config {
     // Lingua ed etichette
     static let locale = Locale(identifier: "it-IT")
-    /// Etichetta dell'interlocutore nella trascrizione e nei messaggi a Claude.
-    static let otherSpeakerLabel = "LUI"
+    /// Etichetta dell'altra parte nella trascrizione e nei messaggi a Claude.
+    /// L'audio di sistema è un flusso solo: una persona o dieci, è sempre "LORO".
+    static let otherSpeakerLabel = "LORO"
 
     // Turni
     /// Un turno finisce quando il testo riconosciuto non cambia per questo tempo.
