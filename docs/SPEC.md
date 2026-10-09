@@ -1,0 +1,137 @@
+# Specifica
+
+## 1. Obiettivo
+
+Aiutare chi è in una chiamata importante a non dimenticare niente, a non perdersi, e ad avere la frase giusta a portata di mano, senza mai distogliere l'attenzione dalla chiamata.
+
+Non è: un registratore, un trascrittore da rileggere, un chatbot con cui parlare durante la chiamata.
+
+## 2. Principi
+
+| # | Principio | Conseguenza |
+|---|---|---|
+| P1 | Zero interazione durante la chiamata | Parte con il microfono, si ferma con il microfono. Nessun tasto ha senso in diretta. |
+| P2 | Un suggerimento alla volta | Il nuovo sostituisce il vecchio. Mai una lista. |
+| P3 | Massimo 12 parole | Si legge con la coda dell'occhio in un secondo. |
+| P4 | Il silenzio è la risposta normale | La maggior parte dei turni non produce niente. |
+| P5 | Immediato | Suggerimento a schermo entro 2 s dalla fine del turno dell'interlocutore. |
+| P6 | Locale tranne Claude | Audio mai salvato. Trascrizione sul Mac. Solo testo a Claude. |
+| P7 | Abbonamento, non API | Claude Code headless con il login dell'utente. |
+| P8 | La qualità nasce prima | Il brief contiene già risposte e frasi: in diretta il modello sceglie e adatta, non inventa. |
+
+## 3. Casi d'uso
+
+| Caso | Obiettivo tipico | Cosa pesa di più nel brief |
+|---|---|---|
+| Chiamata commerciale | qualificare, fare demo, chiudere, ottenere il prossimo passo | obiezioni + repliche, domande di qualifica, cose da non concedere |
+| Colloquio di lavoro | passare al turno successivo, farsi ricordare | punti di forza con prova, storie pronte, domande probabili, domande da fare |
+| Riunione interna | prendere decisioni, comunicare qualcosa di delicato | decisioni da ottenere, temi sensibili, tempo per punto |
+
+Template in `docs/briefs/`.
+
+## 4. Flusso
+
+### Prima
+1. L'utente apre l'app e racconta la chiamata (testo o dettato). Può allegare file: CV, annuncio, note, email.
+2. Se esiste una memoria per quella persona/azienda (`~/CallCopilot/memory/<slug>.md`), viene inclusa.
+3. Opus produce il brief nel formato del template (`prompts/brief.md`). Se manca un'informazione critica fa al massimo 3 domande.
+4. L'utente legge e corregge. Il brief viene salvato in `~/CallCopilot/briefs/<data>-<slug>.md`.
+5. Fase 4: tutto questo parte da solo 15 minuti prima dell'evento in calendario, con quello che l'utente ha scritto nella descrizione dell'evento o detto all'app.
+
+### Durante
+1. Il microfono si attiva (un'altra app lo sta usando) → la sessione parte: si apre una sessione Claude Code con `prompts/live.md` + il brief.
+2. Due flussi audio: microfono (= io), audio di sistema (= interlocutore). Trascrizione locale su ciascuno, separatamente.
+3. Il rilevatore di turni segnala gli eventi (§6). A ogni evento, il ponte manda a Claude solo il delta di trascrizione dall'ultimo invio, con l'etichetta dell'evento.
+4. La risposta (JSON, vedi `docs/NUDGES.md`) va all'overlay. `none` non mostra niente.
+5. Il microfono si disattiva per più di 20 s → la sessione si chiude.
+
+### Dopo
+1. Opus riceve brief, trascrizione completa e la lista dei suggerimenti mostrati (`prompts/debrief.md`).
+2. Produce il debrief (`~/CallCopilot/debriefs/`) e le righe da aggiungere alla memoria della persona/azienda.
+3. L'app mostra il debrief; la memoria si aggiorna da sola.
+
+## 5. Architettura
+
+```
+┌─────────────────────────── App macOS (Swift) ───────────────────────────┐
+│                                                                          │
+│  Mic ──► STT locale ──┐                                                  │
+│                       ├──► Turn detector ──► Trigger engine ──┐          │
+│  Audio sistema ► STT ─┘        (VAD)           (§6)           │          │
+│                                                               ▼          │
+│  Overlay ◄──── Nudge filter ◄──────────────────── Claude bridge          │
+│  (NSPanel)     (priorità, ritmo, dedup)          (Claude Code headless)  │
+│                                                               │          │
+│  ~/CallCopilot/ {briefs, transcripts, debriefs, memory}  ◄────┘          │
+└──────────────────────────────────────────────────────────────────────────┘
+```
+
+| Componente | Scelta | Note |
+|---|---|---|
+| Cattura microfono | `AVAudioEngine` | permesso Microfono |
+| Cattura audio di sistema | CoreAudio process tap (macOS 14.2+) sul processo del browser/Meet; in alternativa ScreenCaptureKit solo audio | permesso Registrazione schermo/audio. Da scegliere in F1. |
+| Trascrizione | `SpeechAnalyzer` (macOS 26, on-device) in italiano; fallback whisper.cpp se la qualità non basta | zero costo, zero rete. Da verificare in F1. |
+| Rilevamento turni | VAD per flusso + segmenti finali dello STT | fine turno = 1,2 s di silenzio dopo parlato su quel flusso |
+| Ponte Claude | Claude Code headless: `claude -p --output-format json --model sonnet --resume <id> --append-system-prompt "$(cat prompts/live.md)"` | Se l'avvio del processo pesa sulla latenza (P5), sidecar Node con Agent SDK che tiene vivo processo e sessione. Da misurare in F2. |
+| Overlay | `NSPanel` non attivabile, `level = .floating`, `sharingType = .none` (invisibile nella condivisione schermo), ancorato sopra la webcam | §8 |
+| Dati | file Markdown/JSON in `~/CallCopilot/` | niente database |
+| Calendario | Google Calendar API, solo lettura | F4 |
+
+## 6. Eventi e trigger
+
+| Evento | Rilevamento (locale) | Cosa riceve Claude |
+|---|---|---|
+| `fine_turno` | l'interlocutore ha parlato ≥ 4 parole, poi 1,2 s di silenzio | delta trascrizione + `fine_turno` |
+| `monologo` | io parlo da > 60 s continuativi; poi ogni 40 s finché continuo | delta + `monologo: <secondi>` |
+| `silenzio` | nessuno parla da 8 s (non nei primi 60 s di chiamata) | delta + `silenzio` |
+| `inizio` | microfono attivo | brief + `inizio` (nessun suggerimento atteso) |
+| `fine` | microfono inattivo da 20 s | chiude la sessione, avvia il debrief |
+
+Turni dell'interlocutore sotto le 4 parole ("ok", "certo", "sì sì") non generano eventi. Nessuna pausa minima tra richieste: il ritmo lo decide il filtro sull'overlay, non il ponte.
+
+Tutti i numeri qui sopra sono parametri in un solo file di configurazione.
+
+## 7. Modelli
+
+| Momento | Modello | Impostazioni | Perché |
+|---|---|---|---|
+| Brief | Opus | effort alto | è qui che nasce la qualità; una richiesta per chiamata |
+| Diretta | Sonnet | effort basso, output ≤ 60 token | risponde in 1-2 s; sceglie dal brief, non inventa |
+| Debrief | Opus | effort alto | giudizio e memoria; una richiesta per chiamata |
+
+Il modello di ogni momento è un'impostazione. Se Sonnet in diretta non basta, si passa a Opus senza toccare il codice.
+
+Consumo atteso: ~80 richieste piccole per ora di chiamata, con prefisso in cache. Meno di un'ora di Claude Code sul codice.
+
+## 8. Overlay
+
+- Striscia di una riga, larghezza ~480 pt, ancorata al bordo superiore dello schermo in corrispondenza della webcam (centrata; posizione regolabile una volta nelle impostazioni).
+- Font 18 pt, alto contrasto, sfondo scuro semitrasparente. Icona + colore per tipo (vedi `docs/NUDGES.md`).
+- Appare con una dissolvenza di 150 ms, resta 12 s, svanisce. Un nuovo suggerimento sostituisce il precedente, ma non prima di 8 s dalla comparsa (eccetto `attenzione`, che è immediato).
+- Mai suoni, mai animazioni oltre la dissolvenza. Non prende mai il focus (`NSPanel` non attivabile).
+- `sharingType = .none`: chi è in chiamata non la vede se condividi lo schermo.
+
+## 9. Dati e privacy
+
+- L'audio non viene mai scritto su disco.
+- Trascrizione, brief, debrief e memoria in `~/CallCopilot/`, testo semplice, cancellabile per chiamata dall'app.
+- A Claude vanno solo testo del brief e trascrizione. Nessun altro servizio.
+- Chi hai davanti va avvisato che usi un assistente con trascrizione.
+
+## 10. Fasi
+
+| Fase | Consegna | È fatta quando |
+|---|---|---|
+| F1 | Cattura due voci + trascrizione locale + overlay che mostra le ultime battute | in una Meet di prova, le due voci compaiono separate e corrette entro 1 s; overlay invisibile nella condivisione |
+| F2 | Brief (Opus) + live (Sonnet) + filtro suggerimenti | in una chiamata simulata di 20 min con un brief reale, i suggerimenti sono pertinenti e ≤ 2 s dalla fine del turno; sessione unica per la chiamata |
+| F3 | Debrief + memoria | a fine chiamata arriva il debrief; la chiamata successiva con la stessa persona usa la memoria |
+| F4 | Calendario + avvio automatico | il brief si prepara da solo 15 min prima dell'evento; la sessione parte con il microfono |
+| F5 | Rifiniture | impostazioni (modelli, posizione overlay, parametri trigger), cancellazione dati, dettatura del brief |
+
+## 11. Decisioni aperte
+
+1. Audio di sistema: process tap vs ScreenCaptureKit. Decide F1 in base a stabilità e permessi.
+2. STT: SpeechAnalyzer vs whisper.cpp in italiano. Decide F1 su una registrazione di prova.
+3. Ponte: CLI diretta vs sidecar con Agent SDK. Decide F2 misurando la latenza di avvio.
+4. Verificare in F2 che Claude Code headless usi il login con abbonamento (dovrebbe: è lo stesso binario). Fallback: chiave API.
+5. Il `monologo` serve anche nelle vendite, o solo nei colloqui? Da capire sul campo.

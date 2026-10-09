@@ -1,0 +1,44 @@
+# Call Copilot
+
+Assistente silenzioso per le chiamate su Mac. Ascolta te e il tuo interlocutore (Google Meet, telefono, qualsiasi cosa passi dall'audio del Mac), confronta quello che viene detto con un brief preparato prima della chiamata e mostra sopra la webcam **un suggerimento alla volta**: cosa manca, quando cambiare tema, una frase pronta, un'obiezione da non lasciar cadere, una domanda da fare.
+
+Durante la chiamata non si tocca niente. Parte quando si accende il microfono e si ferma quando si spegne.
+
+## Come funziona
+
+**Prima.** Racconti a Claude di cosa si tratta (scrivendo o a voce): con chi parli, cosa vuoi ottenere, cosa sai già. Opus trasforma il racconto in un brief strutturato: punti da coprire, obiezioni probabili con le risposte, frasi pronte scritte con la tua voce, domande da fare. Lo leggi, lo correggi, è pronto.
+
+**Durante.** L'app trascrive in locale le due voci, separate alla fonte (microfono = tu, audio di sistema = l'altro). A ogni turno dell'interlocutore, e ogni 40 secondi se stai parlando da più di un minuto, Sonnet riceve solo le ultime battute e risponde in un secondo con un suggerimento di massimo 12 parole, o con niente. Quando va tutto bene, lo schermo resta vuoto.
+
+**Dopo.** Opus scrive il riepilogo, cosa è andato e cosa no, i prossimi passi (e per le vendite la bozza del follow-up), e aggiorna una memoria per persona o azienda che alimenta il brief della prossima volta.
+
+## Casi d'uso
+
+- **Chiamate commerciali**: qualifica, demo, chiusura. Il brief include prodotto, offerta, obiezioni e repliche, prossimo passo da strappare.
+- **Colloqui di lavoro**: azienda, ruolo, il tuo profilo, storie pronte, domande probabili, domande da fare tu.
+- **Riunioni interne importanti**: decisioni da prendere, cose da comunicare, temi sensibili, tempo per punto.
+
+## Stack
+
+- App nativa macOS 14+ (Swift / SwiftUI). Cattura microfono + audio di sistema, trascrizione sul Mac, overlay sopra la webcam escluso dalla condivisione schermo.
+- Claude tramite **Claude Code** in modalità headless, con l'abbonamento dell'utente: Sonnet in diretta, Opus prima e dopo.
+- Nessun server. Brief, trascrizioni, debrief e memoria stanno in `~/CallCopilot/`. L'audio non viene mai salvato.
+
+## Stato
+
+Specifica. Prossima tappa: fase 1 (trascrizione live a due voci + overlay). Vedi `docs/SPEC.md`.
+
+## Struttura
+
+```
+docs/SPEC.md          requisiti, architettura, fasi
+docs/NUDGES.md        regole dei suggerimenti: tipi, trigger, limiti, formato
+docs/briefs/          template del brief per i tre casi
+prompts/brief.md      Opus: dal racconto al brief
+prompts/live.md       Sonnet: il coach in diretta
+prompts/debrief.md    Opus: riepilogo, feedback, memoria
+```
+
+## Nota
+
+Nelle chiamate di lavoro avvisa chi hai davanti che usi un assistente con trascrizione: correttezza, e GDPR. Non è uno strumento di registrazione.
