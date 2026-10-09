@@ -66,12 +66,15 @@ Template in `docs/briefs/`.
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
+Mac di riferimento: MacBook Pro 13" M1 (2020), 8 GB, macOS Sonoma 14.4. Niente motori pesanti in parallelo a Meet; niente API di macOS 26.
+
 | Componente | Scelta | Note |
 |---|---|---|
 | Cattura microfono | `AVAudioEngine` | permesso Microfono |
-| Cattura audio di sistema | CoreAudio process tap (macOS 14.2+) sul processo del browser/Meet; in alternativa ScreenCaptureKit solo audio | permesso Registrazione schermo/audio. Da scegliere in F1. |
-| Trascrizione | `SpeechAnalyzer` (macOS 26, on-device) in italiano; fallback whisper.cpp se la qualità non basta | zero costo, zero rete. Da verificare in F1. |
-| Rilevamento turni | VAD per flusso + segmenti finali dello STT | fine turno = 1,2 s di silenzio dopo parlato su quel flusso |
+| Cattura audio di sistema | ScreenCaptureKit, solo audio (video 2×2 a 1 fps) | permesso Registrazione schermo. Alternativa se il permesso dà fastidio: CoreAudio process tap (macOS 14.2+). |
+| Trascrizione | `SFSpeechRecognizer` on-device in italiano (il motore della Dettatura di Sonoma); con macOS 26 si passerebbe a `SpeechAnalyzer`; whisper.cpp solo se la qualità non basta | zero costo, zero rete. Una richiesta per turno: ogni fine turno ne apre una nuova. |
+| Rilevamento turni | testo parziale che smette di cambiare per 1,2 s, oppure risultato finale del riconoscitore | per flusso; un VAD energetico si aggiunge in F2 se serve per `silenzio` |
+| Build | Swift Package + `scripts/bundle.sh` che crea `CallCopilot.app` e la firma (certificato di sviluppo se c'è, altrimenti ad hoc) | niente progetto Xcode da mantenere |
 | Ponte Claude | Claude Code headless: `claude -p --output-format json --model sonnet --resume <id> --append-system-prompt "$(cat prompts/live.md)"` | Se l'avvio del processo pesa sulla latenza (P5), sidecar Node con Agent SDK che tiene vivo processo e sessione. Da misurare in F2. |
 | Overlay | `NSPanel` non attivabile, `level = .floating`, `sharingType = .none` (invisibile nella condivisione schermo), ancorato sopra la webcam | §8 |
 | Dati | file Markdown/JSON in `~/CallCopilot/` | niente database |
@@ -130,8 +133,10 @@ Consumo atteso: ~80 richieste piccole per ora di chiamata, con prefisso in cache
 
 ## 11. Decisioni aperte
 
-1. Audio di sistema: process tap vs ScreenCaptureKit. Decide F1 in base a stabilità e permessi.
-2. STT: SpeechAnalyzer vs whisper.cpp in italiano. Decide F1 su una registrazione di prova.
-3. Ponte: CLI diretta vs sidecar con Agent SDK. Decide F2 misurando la latenza di avvio.
-4. Verificare in F2 che Claude Code headless usi il login con abbonamento (dovrebbe: è lo stesso binario). Fallback: chiave API.
-5. Il `monologo` serve anche nelle vendite, o solo nei colloqui? Da capire sul campo.
+1. Audio di sistema: F1 parte con ScreenCaptureKit. Si passa ai process tap solo se il permesso Registrazione schermo o la stabilità danno problemi.
+2. STT: F1 parte con `SFSpeechRecognizer` on-device. Se la qualità in italiano non basta sulla prova reale, whisper.cpp (modello `small`, quantizzato) tenendo d'occhio gli 8 GB.
+3. Due riconoscitori on-device in parallelo (io + l'altro): da verificare che Sonoma li regga insieme.
+4. Ponte: CLI diretta vs sidecar con Agent SDK. Decide F2 misurando la latenza di avvio.
+5. Verificare in F2 che Claude Code headless usi il login con abbonamento (dovrebbe: è lo stesso binario). Fallback: chiave API.
+6. Il `monologo` serve anche nelle vendite, o solo nei colloqui? Da capire sul campo.
+7. Eco: senza cuffie il microfono sente anche l'altra voce. Se capita spesso, F2 può tacitare il flusso "io" mentre l'audio di sistema ha energia.

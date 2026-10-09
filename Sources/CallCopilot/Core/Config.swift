@@ -1,0 +1,46 @@
+import Foundation
+
+/// Tutti i parametri regolabili dell'app. Nessun numero magico altrove.
+enum Config {
+    // Lingua ed etichette
+    static let locale = Locale(identifier: "it-IT")
+    /// Etichetta dell'interlocutore nella trascrizione e nei messaggi a Claude.
+    static let otherSpeakerLabel = "LUI"
+
+    // Turni
+    /// Un turno finisce quando il testo riconosciuto non cambia per questo tempo.
+    static let endOfTurnSilenceSeconds: TimeInterval = 1.2
+    /// Sotto questo numero di parole un turno non genera eventi (fase 2).
+    static let minWordsForEvent = 4
+
+    // Eventi (fase 2)
+    static let monologueSeconds: TimeInterval = 60
+    static let monologueRepeatSeconds: TimeInterval = 40
+    static let silenceSeconds: TimeInterval = 8
+    static let quietStartSeconds: TimeInterval = 60
+    static let endOfCallMicIdleSeconds: TimeInterval = 20
+
+    // Riconoscimento vocale
+    /// Una richiesta di riconoscimento più lunga di così viene chiusa alla prima pausa utile.
+    static let recognitionRequestMaxSeconds: TimeInterval = 50
+    /// La pausa minima in cui è lecito chiudere una richiesta troppo lunga.
+    static let requestRotationPauseSeconds: TimeInterval = 1.0
+    static let recognitionRetryDelaySeconds: TimeInterval = 0.5
+    static let maxConsecutiveRecognitionErrors = 5
+
+    // Audio di sistema
+    static let systemAudioSampleRate = 48_000
+    static let systemAudioChannels = 1
+
+    // Overlay
+    static let overlayWidth: CGFloat = 480
+    static let overlayHeight: CGFloat = 64
+    static let overlayTopInset: CGFloat = 8
+    static let nudgeVisibleSeconds: TimeInterval = 12
+    static let nudgeMinReplaceSeconds: TimeInterval = 8
+
+    // Dati
+    static var dataDirectory: URL {
+        FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("CallCopilot", isDirectory: true)
+    }
+}

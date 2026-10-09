@@ -26,11 +26,32 @@ Durante la chiamata non si tocca niente. Parte quando si accende il microfono e 
 
 ## Stato
 
-Specifica. Prossima tappa: fase 1 (trascrizione live a due voci + overlay). Vedi `docs/SPEC.md`.
+Fase 1 scritta, da provare sul Mac: cattura delle due voci, trascrizione locale, overlay con le ultime battute. Le fasi successive sono in `docs/SPEC.md`.
+
+## Provarlo (fase 1)
+
+Serve un Mac con macOS 14 e gli strumenti da riga di comando di Xcode (`xcode-select --install`, oppure Xcode dall'App Store).
+
+```
+git clone https://github.com/seddagabriele-creator/call-copilot
+cd call-copilot
+scripts/run.sh
+```
+
+Al primo avvio macOS chiede tre permessi: Microfono, Riconoscimento vocale e Registrazione schermo (serve per sentire l'audio di sistema; dopo averlo abilitato, rilancia `scripts/run.sh`). Poi, dall'icona nella barra dei menu, "Avvia ascolto": sopra la webcam compaiono le ultime parole tue (IO) e dell'interlocutore (LUI). La trascrizione finisce in `~/CallCopilot/transcripts/`, il log in `~/CallCopilot/logs/app.log`.
+
+Se l'app dice che la trascrizione locale in italiano non è disponibile: Impostazioni di Sistema → Tastiera → Dettatura, attivala e aggiungi Italiano (scarica il modello).
+
+Usa le cuffie: con le casse, il microfono sente anche l'altra voce e le due trascrizioni si mescolano.
+
+Firma: se nel portachiavi c'è un certificato "Apple Development" (lo crea Xcode con il tuo Apple ID) o uno chiamato "CallCopilot" (Accesso Portachiavi → Assistente Certificato → Crea un certificato, tipo "Firma codice"), lo script lo usa e i permessi restano tra una build e l'altra. Altrimenti firma ad hoc e macOS li richiede a ogni build.
 
 ## Struttura
 
 ```
+Sources/CallCopilot/  app macOS (Swift): audio, trascrizione, turni, overlay
+Packaging/            Info.plist dell'app
+scripts/              bundle.sh (compila e impacchetta), run.sh (compila e avvia)
 docs/SPEC.md          requisiti, architettura, fasi
 docs/NUDGES.md        regole dei suggerimenti: tipi, trigger, limiti, formato
 docs/briefs/          template del brief per i tre casi

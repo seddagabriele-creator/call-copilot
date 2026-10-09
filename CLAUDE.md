@@ -15,15 +15,28 @@ App macOS che ascolta una chiamata (te + interlocutore), la confronta con un bri
 
 `prompts/*.md` e `docs/NUDGES.md` definiscono il comportamento. Una modifica a un prompt è una modifica di comportamento: va provata su una trascrizione reale (quando ci saranno, in `samples/`) prima di essere committata.
 
-## Struttura prevista
+## Struttura
 
-- `App/` — app Swift/SwiftUI (fase 1 in poi).
+- `Sources/CallCopilot/` — app Swift (Swift Package, niente progetto Xcode):
+  `App/` (delegate, barra dei menu), `Audio/` (microfono, audio di sistema),
+  `Speech/` (riconoscimento on-device), `Turns/` (turni), `Session/`
+  (permessi, pipeline per flusso, sessione), `Transcript/`, `Overlay/`, `Core/`
+  (config, log, tipi).
+- `Packaging/` — Info.plist dell'app.
+- `scripts/` — `bundle.sh` compila e crea `build/CallCopilot.app`; `run.sh` compila e avvia.
 - `prompts/` — prompt per brief, live, debrief.
 - `docs/` — specifica, regole dei suggerimenti, template brief.
 
 ## Comandi
 
-Ancora nessuno: l'app si compila con Xcode sul Mac. Da aggiornare in fase 1.
+```bash
+scripts/run.sh      # compila, impacchetta, avvia (solo su macOS)
+scripts/bundle.sh   # solo compila e impacchetta
+```
+
+Si compila solo su macOS 14+ con gli strumenti Xcode. In una sessione cloud (Linux) il codice si scrive ma non si compila: gli errori di build li riporta l'utente.
+
+Ogni flusso audio gira su una coda seriale propria (`StreamPipeline`): `Transcriber` e `TurnDetector` si chiamano solo da quella coda. L'interfaccia si aggiorna solo sul main thread.
 
 ## Convenzioni
 
