@@ -72,7 +72,7 @@ Mac di riferimento: MacBook Pro 13" M1 (2020), 8 GB, macOS Sonoma 14.4. Niente m
 |---|---|---|
 | Cattura microfono | `AVAudioEngine` | permesso Microfono |
 | Cattura audio di sistema | ScreenCaptureKit, solo audio (video 2×2 a 1 fps) | permesso Registrazione schermo. Alternativa se il permesso dà fastidio: CoreAudio process tap (macOS 14.2+). |
-| Trascrizione | `SFSpeechRecognizer` on-device in italiano (il motore della Dettatura di Sonoma); con macOS 26 si passerebbe a `SpeechAnalyzer`; whisper.cpp solo se la qualità non basta | zero costo, zero rete. Una richiesta per turno: ogni fine turno ne apre una nuova. |
+| Trascrizione | `SFSpeechRecognizer` on-device in italiano (il motore della Dettatura di Sonoma); con macOS 26 si passerebbe a `SpeechAnalyzer`; Whistle (leggero) o whisper.cpp (qualità) solo se non basta, vedi §11 | zero costo, zero rete. Una richiesta per turno: ogni fine turno ne apre una nuova. |
 | Rilevamento turni | testo parziale che smette di cambiare per 1,2 s, oppure risultato finale del riconoscitore | per flusso; un VAD energetico si aggiunge in F2 se serve per `silenzio` |
 | Build | Swift Package + `scripts/bundle.sh` che crea `CallCopilot.app` e la firma (certificato di sviluppo se c'è, altrimenti ad hoc) | niente progetto Xcode da mantenere |
 | Ponte Claude | Claude Code headless: `claude -p --output-format json --model sonnet --resume <id> --append-system-prompt "$(cat prompts/live.md)"` | Se l'avvio del processo pesa sulla latenza (P5), sidecar Node con Agent SDK che tiene vivo processo e sessione. Da misurare in F2. |
@@ -134,7 +134,7 @@ Consumo atteso: ~80 richieste piccole per ora di chiamata, con prefisso in cache
 ## 11. Decisioni aperte
 
 1. Audio di sistema: F1 parte con ScreenCaptureKit. Si passa ai process tap solo se il permesso Registrazione schermo o la stabilità danno problemi.
-2. STT: F1 parte con `SFSpeechRecognizer` on-device. Se la qualità in italiano non basta sulla prova reale, whisper.cpp (modello `small`, quantizzato) tenendo d'occhio gli 8 GB.
+2. STT: F1 parte con `SFSpeechRecognizer` on-device. Se la qualità in italiano non basta sulla prova reale, due alternative da confrontare sulla stessa registrazione: **Whistle** di Cactus (16,9 MB, solo CPU, italiano tra le 7 lingue, pesi Apache 2.0, motore C++ open source; lavora a spezzoni ≤ 30 s, non in streaming vero, e nei benchmark del produttore sta sotto Whisper base sul parlato da riunione: è la via leggera, non quella di qualità) e whisper.cpp `small` quantizzato (~500 MB, qualità in italiano più alta, più pesante sugli 8 GB).
 3. Due riconoscitori on-device in parallelo (io + l'altro): da verificare che Sonoma li regga insieme.
 4. Ponte: CLI diretta vs sidecar con Agent SDK. Decide F2 misurando la latenza di avvio.
 5. Verificare in F2 che Claude Code headless usi il login con abbonamento (dovrebbe: è lo stesso binario). Fallback: chiave API.
