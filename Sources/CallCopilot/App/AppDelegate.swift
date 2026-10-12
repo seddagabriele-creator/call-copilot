@@ -48,6 +48,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         session.stop()
     }
 
+    @MainActor
     private func showBriefWindow() {
         if briefWindow == nil {
             let controller = BriefWindowController()
