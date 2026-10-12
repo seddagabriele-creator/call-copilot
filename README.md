@@ -1,5 +1,7 @@
 # Call Copilot
 
+Sito, download e istruzioni (in inglese): **https://call-copilot-ten.vercel.app** (sorgente in `site/`, servito da Vercel).
+
 Assistente silenzioso per le chiamate su Mac. Ascolta te e il tuo interlocutore (Google Meet, telefono, qualsiasi cosa passi dall'audio del Mac), confronta quello che viene detto con un brief preparato prima della chiamata e mostra sopra la webcam **un suggerimento alla volta**: cosa manca, quando cambiare tema, una frase pronta, un'obiezione da non lasciar cadere, una domanda da fare.
 
 Durante la chiamata non si tocca niente. Parte quando si accende il microfono e si ferma quando si spegne.
