@@ -163,12 +163,12 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
             <div>
                 <h3 class="font-bold text-3xl md:text-4xl font-syne mb-4">What the card looks like</h3>
-                <p class="prose-copy mb-6">Five kinds, one at a time, each with its own color. <strong>Remember</strong> (white): points from the brief that fit the question just asked. <strong>Change topic</strong> (yellow): you have been on the same thing for too long. <strong>Phrase</strong> (purple): a line ready to say. <strong>Watch out</strong> (red): an unanswered question, an objection, something you were not supposed to say. <strong>Ask</strong> (blue): a question from the brief for a natural pause.</p>
+                <p class="prose-copy mb-6">Five kinds, one at a time, each with its own color and an Italian label. <strong>RICORDA</strong> (remember, white): points from the brief that fit the question just asked. <strong>CAMBIA TEMA</strong> (change topic, yellow): you have been on the same thing for too long. <strong>FRASE</strong> (phrase, purple): a line ready to say. <strong>ATTENZIONE</strong> (watch out, red): an unanswered question, an objection, something you were not supposed to say. <strong>CHIEDI</strong> (ask, blue): a question from the brief for a natural pause.</p>
                 <p class="prose-copy">The card is hidden from screen sharing: the people on the call never see it.</p>
             </div>
             <div class="flex justify-center">
                 <div class="w-full max-w-md rounded-2xl bg-brand-ink/90 text-white p-5 shadow-[10px_10px_0px_0px_rgba(234,76,42,1)] transform rotate-1">
-                    <div class="text-[10px] font-bold tracking-[0.15em] opacity-80 mb-2 font-inter">REMEMBER</div>
+                    <div class="text-[10px] font-bold tracking-[0.15em] opacity-80 mb-2 font-inter">RICORDA</div>
                     <div class="font-inter text-[15px] font-medium leading-snug space-y-1.5">
                         <div>• +300% revenue in Latin America, 2023–2024</div>
                         <div>• Team of 12 across 3 countries</div>
@@ -176,8 +176,8 @@
                     </div>
                     <div class="font-inter text-[14px] italic opacity-90 mt-3">“I started with zero customers and in 18 months we had the three market leaders.”</div>
                     <div class="mt-4 pt-3 border-t border-white/10 font-inter text-[11px] opacity-60 space-y-1">
-                        <div><span class="font-semibold">THEM</span>&nbsp; …tell me about your results in that region</div>
-                        <div><span class="font-semibold">ME</span>&nbsp; …sure, so when I took over the region</div>
+                        <div><span class="font-semibold">LORO</span>&nbsp; …tell me about your results in that region</div>
+                        <div><span class="font-semibold">IO</span>&nbsp; …sure, so when I took over the region</div>
                     </div>
                 </div>
             </div>
@@ -193,7 +193,8 @@
             <div class="bg-brand-text text-brand-bg p-8 rounded-[2rem] transform -rotate-1 shadow-xl">
                 <div class="step-num mb-3">1</div>
                 <h3 class="font-bold text-2xl font-syne mb-2">Get the zip</h3>
-                <p class="font-inter text-lg leading-relaxed mb-5">Download <strong>CallCopilot.zip</strong>, unzip it, drag <strong>CallCopilot.app</strong> into Applications.</p>
+                <p class="font-inter text-lg leading-relaxed mb-3">Download <strong>CallCopilot.zip</strong>. Safari unzips it by itself; in Chrome, double-click the zip in Downloads. Then drag <strong>CallCopilot.app</strong> into <strong>Applications</strong> (Finder → Go → Applications).</p>
+                <p class="font-inter text-sm opacity-80 mb-5">Requirements: Apple menu → About This Mac must say <strong>Chip: Apple M1/M2/M3/M4</strong> and <strong>macOS 14</strong> or newer. Intel Macs are out.</p>
                 <a href="https://github.com/seddagabriele-creator/call-copilot/releases/download/latest/CallCopilot.zip" class="inline-flex items-center gap-2 bg-brand-bg text-brand-text px-5 py-3 rounded-full font-bold text-sm hover:scale-105 transition-all font-syne uppercase">
                     <i data-lucide="download" class="w-4 h-4"></i> CallCopilot.zip
                 </a>
@@ -201,14 +202,15 @@
             <div class="border-4 border-brand-text p-8 rounded-[2rem] transform rotate-1">
                 <div class="step-num mb-3">2</div>
                 <h3 class="font-bold text-2xl font-syne mb-2">Open it the right way</h3>
-                <p class="font-inter text-lg leading-relaxed">Do not double-click the first time. <strong>Right-click → Open</strong>, then <strong>Open</strong> again in the dialog. A double-click shows “Apple could not verify…” with no way through. From then on it opens normally.</p>
-                <p class="font-inter text-sm opacity-70 mt-3">Stuck anyway? In Terminal: <code>xattr -dr com.apple.quarantine /Applications/CallCopilot.app</code></p>
+                <p class="font-inter text-lg leading-relaxed">Do not double-click the first time. In Applications, <strong>right-click (or Control-click) CallCopilot → Open</strong>, then <strong>Open</strong> again in the dialog. A double-click shows “Apple could not verify…” with no way through. From then on it opens normally.</p>
+                <p class="font-inter text-sm opacity-70 mt-3">Stuck anyway? Open Terminal (Applications → Utilities), paste <code>xattr -dr com.apple.quarantine /Applications/CallCopilot.app</code>, press Enter, then double-click the app.</p>
+                <p class="font-inter text-sm opacity-70 mt-3"><strong>Updating later:</strong> quit the app (menu bar icon → Esci), download the zip again, replace the app in Applications, right-click → Open once more. macOS will ask for the permissions again (see FAQ).</p>
             </div>
             <div class="border-4 border-brand-text p-8 rounded-[2rem] transform rotate-1">
                 <div class="step-num mb-3">3</div>
                 <h3 class="font-bold text-2xl font-syne mb-2">Find it in the menu bar</h3>
                 <p class="font-inter text-lg leading-relaxed">There is no Dock icon and no window. Look for the <strong>waveform icon</strong> at the top right of the screen: everything lives in that menu.</p>
-                <p class="font-inter text-sm opacity-70 mt-3">The menus are in Italian for now: <em>Avvia ascolto</em> = Start listening, <em>Ferma ascolto</em> = Stop, <em>Prepara brief…</em> = Prepare brief…, <em>Lingua</em> = Language, <em>Apri cartella dati</em> = Open data folder, <em>Esci</em> = Quit.</p>
+                <p class="font-inter text-sm opacity-70 mt-3">The app speaks Italian for now. Menu: <em>Avvia ascolto</em> = Start listening · <em>Ferma ascolto</em> = Stop listening · <em>Riprova</em> = Retry · <em>Prepara brief…</em> = Prepare brief… · <em>Lingua</em> = Language (<em>Automatica</em> = automatic) · <em>Trascrizione nell'overlay</em> = show the transcript lines · <em>Apri cartella dati</em> = Open data folder · <em>Esci</em> = Quit. The first line of the menu is the status (<em>Fermo</em> = stopped, <em>In ascolto</em> = listening); the second is Claude's (<em>nessun brief, solo trascrizione</em> = no brief, transcript only · <em>avvio…</em> = starting · <em>pronto (2.4 s)</em> = ready, last answer took 2.4 s · <em>errore</em> = error, read the log).</p>
             </div>
             <div class="bg-brand-blue text-white p-8 rounded-[2rem] transform -rotate-1 shadow-xl">
                 <div class="step-num mb-3">4</div>
@@ -260,9 +262,10 @@
 
                     <ol class="prose-copy list-decimal pl-6 space-y-2 mt-5">
                         <li>The first command installs it (a few minutes). The second teaches Terminal where it is.</li>
-                        <li><code>claude</code> starts it: pick a theme, then at the login step choose the option with your <strong>subscription</strong> (“Claude account with subscription”). A browser page opens, you confirm, you come back.</li>
+                        <li><code>claude</code> starts it. Answer the first-run questions: a theme (any), then at the login step choose the option with your <strong>subscription</strong> (“Claude account with subscription”), not the API option. A browser page opens, you confirm, you come back. If it asks whether you trust the files in this folder, say yes.</li>
                         <li>Type <code>/exit</code>. You never need to open Terminal again: the app finds Claude Code by itself.</li>
                     </ol>
+                    <p class="font-inter text-sm opacity-70 mt-4">A free Claude account is not enough: Claude Code needs Pro or Max. If months later the app says Claude failed, the login has probably expired: open Terminal, run <code>claude</code>, log in again, <code>/exit</code>.</p>
                 </div>
             </div>
 
@@ -270,7 +273,7 @@
                 <div class="step-num shrink-0 w-12">D</div>
                 <div>
                     <h3 class="font-bold text-3xl font-syne mb-3">First test</h3>
-                    <p class="prose-copy">Play a YouTube video of someone talking, click <strong>Start listening</strong>, say a few words yourself. Above the webcam you should see two small lines: <strong>THEM</strong> (the video) and <strong>ME</strong> (you), updating as people speak. Headphones are optional: the app uses macOS echo cancellation, so with speakers the ME line should still stay clean. If it picks up the other voice, use headphones. You can hide those two lines later with <em>Transcript in overlay</em> in the menu.</p>
+                    <p class="prose-copy">Play a YouTube video of someone talking, click <strong>Avvia ascolto</strong> (Start listening), say a few words yourself. At the top of the screen, under the webcam, a dark strip shows two small lines: <strong>LORO</strong> (“them”: the video) and <strong>IO</strong> (“me”: you), updating as people speak. Headphones are optional: the app uses macOS echo cancellation, so with speakers the IO line should still stay clean. If it picks up the other voice, use headphones. You can hide those two lines later with <em>Trascrizione nell'overlay</em> in the menu. The strip always sits on the screen that has the menu bar.</p>
                 </div>
             </div>
         </div>
@@ -294,6 +297,7 @@
                     <li>Pick the type (job interview, sales call, internal meeting) and the <strong>language of the call</strong>, then <strong>Save</strong>.</li>
                 </ol>
                 <p class="font-inter text-sm opacity-70 mt-4">If Claude answers with questions instead of a brief, add the answers to your story and run it again.</p>
+                <p class="font-inter text-sm opacity-70 mt-3">The window in Italian: <em>Lo incollo io</em> = I'll paste it · <em>Lo scrive Claude</em> = Claude writes it · <em>Allega file…</em> = Attach files… · <em>Togli allegati</em> = Remove attachments · <em>Scrivi il brief con Claude (Opus)</em> = Write the brief with Claude · <em>Tipo</em> = Type (<em>Colloquio di lavoro</em> job interview, <em>Chiamata commerciale</em> sales call, <em>Riunione interna</em> internal meeting) · <em>Lingua</em> = Language · <em>Salva e usa nella prossima chiamata</em> = Save and use for the next call (⌘S) · <em>Brief attivo</em> = current brief · <em>Rimuovi</em> = Remove.</p>
             </div>
 
             <div class="border-4 border-brand-text p-8 rounded-[2rem]">
@@ -414,7 +418,7 @@ First brief: a job interview. Use the CV and cover letters attached for profile,
                 <div class="space-y-3 opacity-90">
                     <p><strong>The other side is one stream.</strong> With several people on the call, the app hears “them”, not who among them.</p>
                     <p><strong>One language per voice per call.</strong> A sentence that mixes languages, or English words inside an Italian answer, come out mangled. Full switches are handled by the optional Automatic mode, with a delay.</p>
-                    <p><strong>It is an early build.</strong> Things will break. The log says why, and the author is one email away.</p>
+                    <p><strong>It is an early build, and a side project.</strong> There is no support line: the FAQ below and the log cover everything I know. If you hit something new, the log file is the thing to send.</p>
                 </div>
             </div>
         </div>
@@ -458,8 +462,24 @@ First brief: a job interview. Use the CV and cover letters attached for profile,
                 <p class="prose-copy mt-2">Not yet. It is feasible, because their command-line tools also log in with your account, but it is not built. The brief, though, you can already write in any chat (see <a href="#brief" class="underline decoration-2 underline-offset-4">The brief</a>).</p>
             </details>
             <details class="border-b-2 border-brand-text/30 pb-4">
+                <summary class="flex justify-between items-center font-bold text-xl md:text-2xl font-syne py-2">The menu says “Claude: errore…” or the brief never arrives. <i data-lucide="chevron-down" class="w-6 h-6 chev transition-transform shrink-0"></i></summary>
+                <p class="prose-copy mt-2">Three usual causes. The Claude Code login expired: open Terminal, run <code>claude</code>, log in again, <code>/exit</code>. You hit your subscription's usage limit: wait for it to reset (Claude tells you when) and retry. No internet: the coaching needs it, the transcription does not. The exact reason is in the log (next answer).</p>
+            </details>
+            <details class="border-b-2 border-brand-text/30 pb-4">
+                <summary class="flex justify-between items-center font-bold text-xl md:text-2xl font-syne py-2">The card never shows up. <i data-lucide="chevron-down" class="w-6 h-6 chev transition-transform shrink-0"></i></summary>
+                <p class="prose-copy mt-2">In order: is a brief saved (the menu's third line says <em>Brief: …</em>, not <em>nessuno</em>)? Does the second line say <em>Claude: pronto</em> after the other side speaks? Is the brief in the language of the call? Then remember the design: most of the time the right answer is nothing. A card appears when a question touches the brief, when you forget a point, when you talk too long, when they ask “any questions?”. Try asking yourself, on the call, a question from the brief's “Likely questions”.</p>
+            </details>
+            <details class="border-b-2 border-brand-text/30 pb-4">
+                <summary class="flex justify-between items-center font-bold text-xl md:text-2xl font-syne py-2">The IO line shows the other person's words. <i data-lucide="chevron-down" class="w-6 h-6 chev transition-transform shrink-0"></i></summary>
+                <p class="prose-copy mt-2">Your microphone hears the speakers. Use headphones, or lower the speaker volume. The LORO line is never affected: it comes from the Mac's audio directly.</p>
+            </details>
+            <details class="border-b-2 border-brand-text/30 pb-4">
+                <summary class="flex justify-between items-center font-bold text-xl md:text-2xl font-syne py-2">The transcription is bad. <i data-lucide="chevron-down" class="w-6 h-6 chev transition-transform shrink-0"></i></summary>
+                <p class="prose-copy mt-2">Check the language in the menu (<em>In ascolto (English)</em>): a call in English transcribed with the Italian model is garbage. The brief sets it; change the brief's language or pick it in <em>Lingua</em>. Also: the coach does not need a perfect transcript, it needs the key sentences. A few wrong words per line are normal.</p>
+            </details>
+            <details class="border-b-2 border-brand-text/30 pb-4">
                 <summary class="flex justify-between items-center font-bold text-xl md:text-2xl font-syne py-2">Something else broke. <i data-lucide="chevron-down" class="w-6 h-6 chev transition-transform shrink-0"></i></summary>
-                <p class="prose-copy mt-2">Menu bar icon → <strong>Open data folder</strong> → <code>logs/app.log</code>. The last lines say what happened; send them along with what you were doing.</p>
+                <p class="prose-copy mt-2">Menu bar icon → <strong>Apri cartella dati</strong> → <code>logs/app.log</code>. The last lines say what happened, in Italian: paste them into any AI chat with “translate and explain” and you will usually get the fix. Quitting and reopening the app solves more than it should.</p>
             </details>
         </div>
     </section>
@@ -486,7 +506,7 @@ First brief: a job interview. Use the CV and cover letters attached for profile,
                     <i data-lucide="download" class="w-6 h-6"></i> Download for Mac
                 </a>
                 <p class="font-inter opacity-80 max-w-xs text-center md:text-right text-lg">
-                    Made by Gabriele Sedda, written with Claude.<br>Free, for friends. No tracking on this page.
+                    Made by Gabriele Sedda, written with Claude.<br>Free, for friends. No tracking on this page, no support line: the FAQ is all there is.
                 </p>
             </div>
         </div>
