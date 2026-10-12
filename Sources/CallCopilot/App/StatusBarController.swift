@@ -1,12 +1,18 @@
 import AppKit
 
-/// Icona nella barra dei menu: avvia/ferma l'ascolto, sceglie la lingua, apre la
-/// cartella dati, esce. È l'unica interfaccia oltre all'overlay, e in chiamata non si tocca.
+/// Icona nella barra dei menu: stato, brief, avvio/arresto, lingua, opzioni, uscita.
+/// È l'unica interfaccia oltre all'overlay e alla finestra del brief; in chiamata non si tocca.
 final class StatusBarController: NSObject {
+    var onPrepareBrief: (() -> Void)?
+    var onToggleTranscript: ((Bool) -> Void)?
+
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let session: ListeningSession
     private let stateItem: NSMenuItem
+    private let coachItem: NSMenuItem
+    private let briefItem: NSMenuItem
     private let toggleItem: NSMenuItem
+    private let transcriptItem: NSMenuItem
     private let languageMenu = NSMenu()
     /// Lingua in uso durante l'ascolto (quella rilevata, in modalità automatica).
     private var languageLabel = ""
@@ -14,9 +20,13 @@ final class StatusBarController: NSObject {
     init(session: ListeningSession) {
         self.session = session
         stateItem = NSMenuItem(title: "Fermo", action: nil, keyEquivalent: "")
+        coachItem = NSMenuItem(title: "Claude: fermo", action: nil, keyEquivalent: "")
+        briefItem = NSMenuItem(title: "Brief: nessuno", action: nil, keyEquivalent: "")
         toggleItem = NSMenuItem(title: "Avvia ascolto", action: #selector(StatusBarController.toggle), keyEquivalent: "")
+        transcriptItem = NSMenuItem(title: "Trascrizione nell'overlay", action: #selector(StatusBarController.toggleTranscript), keyEquivalent: "")
         super.init()
 
+        let prepareItem = NSMenuItem(title: "Prepara brief…", action: #selector(StatusBarController.prepareBrief), keyEquivalent: "b")
         let languageItem = NSMenuItem(title: "Lingua", action: nil, keyEquivalent: "")
         languageItem.submenu = languageMenu
         languageMenu.autoenablesItems = false
@@ -30,16 +40,26 @@ final class StatusBarController: NSObject {
 
         let folderItem = NSMenuItem(title: "Apri cartella dati", action: #selector(StatusBarController.openFolder), keyEquivalent: "")
         let quitItem = NSMenuItem(title: "Esci", action: #selector(StatusBarController.quit), keyEquivalent: "q")
-        for menuItem in [toggleItem, folderItem, quitItem] {
+        for menuItem in [toggleItem, prepareItem, transcriptItem, folderItem, quitItem] {
             menuItem.target = self
         }
         stateItem.isEnabled = false
+        coachItem.isEnabled = false
+        briefItem.isEnabled = false
+        transcriptItem.state = Settings.showTranscriptInOverlay ? .on : .off
 
         let menu = NSMenu()
         menu.autoenablesItems = false
-        menu.items = [stateItem, .separator(), toggleItem, languageItem, folderItem, .separator(), quitItem]
+        menu.items = [
+            stateItem, coachItem, briefItem,
+            .separator(),
+            toggleItem, prepareItem, languageItem, transcriptItem, folderItem,
+            .separator(),
+            quitItem,
+        ]
         item.menu = menu
         render(state: .idle)
+        refreshBrief()
     }
 
     func render(state: ListeningSession.State) {
@@ -72,6 +92,19 @@ final class StatusBarController: NSObject {
         languageLabel = label
     }
 
+    func setCoachStatus(_ status: String) {
+        coachItem.title = status
+    }
+
+    func refreshBrief() {
+        if let brief = Brief.loadCurrent() {
+            let title = brief.title.isEmpty ? brief.kind.title : brief.title
+            briefItem.title = "Brief: \(title) (\(Settings.languageName(for: brief.languageCode)))"
+        } else {
+            briefItem.title = "Brief: nessuno (solo trascrizione)"
+        }
+    }
+
     private func refreshLanguageMenu() {
         for menuItem in languageMenu.items {
             let code = menuItem.representedObject as? String
@@ -87,12 +120,23 @@ final class StatusBarController: NSObject {
         }
     }
 
-    /// Cambia lingua; se l'ascolto è in corso riparte con la lingua nuova.
+    @objc private func prepareBrief() {
+        onPrepareBrief?()
+    }
+
+    @objc private func toggleTranscript() {
+        let show = !Settings.showTranscriptInOverlay
+        Settings.showTranscriptInOverlay = show
+        transcriptItem.state = show ? .on : .off
+        onToggleTranscript?(show)
+    }
+
+    /// Cambia la lingua predefinita; se l'ascolto è in corso riparte con la lingua nuova.
     @objc private func selectLanguage(_ sender: NSMenuItem) {
         guard let code = sender.representedObject as? String, code != Settings.languageCode else { return }
         Settings.languageCode = code
         refreshLanguageMenu()
-        Log.info("Lingua: \(Settings.languageName(for: code))")
+        Log.info("Lingua predefinita: \(Settings.languageName(for: code))")
         if session.isRunning {
             session.stop()
             session.start()

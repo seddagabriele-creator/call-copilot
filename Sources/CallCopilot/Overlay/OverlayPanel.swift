@@ -2,11 +2,14 @@ import AppKit
 import SwiftUI
 
 /// Striscia sempre in primo piano sopra la webcam. Non prende il focus, non
-/// intercetta il mouse, non compare nella condivisione schermo.
+/// intercetta il mouse, non compare nella condivisione schermo. L'altezza segue
+/// il contenuto: una scheda con tre punti, o niente.
 final class OverlayPanel: NSPanel {
     private let model = OverlayModel()
+    private let hostingView: NSHostingView<OverlayView>
 
     init() {
+        hostingView = NSHostingView(rootView: OverlayView(model: model))
         super.init(
             contentRect: NSRect(x: 0, y: 0, width: Config.overlayWidth, height: Config.overlayHeight),
             styleMask: [.borderless, .nonactivatingPanel],
@@ -23,16 +26,17 @@ final class OverlayPanel: NSPanel {
         ignoresMouseEvents = true
         hidesOnDeactivate = false
         isReleasedWhenClosed = false
-        contentView = NSHostingView(rootView: OverlayView(model: model))
-        reposition()
+        contentView = hostingView
+        relayout()
     }
 
     func present() {
-        reposition()
+        relayout()
         orderFrontRegardless()
     }
 
     func dismiss() {
+        model.card = nil
         orderOut(nil)
     }
 
@@ -41,16 +45,32 @@ final class OverlayPanel: NSPanel {
         case .me: model.me = text
         case .them: model.them = text
         }
+        relayout()
     }
 
-    /// In alto al centro dello schermo principale, cioè sotto la webcam.
-    private func reposition() {
+    func update(card: Card?) {
+        model.card = card
+        relayout()
+    }
+
+    func setShowTranscript(_ show: Bool) {
+        model.showTranscript = show
+        relayout()
+    }
+
+    /// In alto al centro dello schermo principale, cioè sotto la webcam; il bordo
+    /// superiore resta fermo, l'altezza segue il contenuto.
+    private func relayout() {
         guard let screen = NSScreen.main ?? NSScreen.screens.first else { return }
+        let size = hostingView.fittingSize
+        let height = max(size.height, Config.overlayHeight)
         let area = screen.visibleFrame
-        let origin = NSPoint(
+        let frame = NSRect(
             x: area.midX - Config.overlayWidth / 2,
-            y: area.maxY - Config.overlayHeight - Config.overlayTopInset
+            y: area.maxY - Config.overlayTopInset - height,
+            width: Config.overlayWidth,
+            height: height
         )
-        setFrameOrigin(origin)
+        setFrame(frame, display: true)
     }
 }

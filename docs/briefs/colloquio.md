@@ -21,6 +21,12 @@ Passare al turno successivo. Cosa deve ricordarsi di me chi mi intervista, in un
 |---|---|---|---|
 | p1 | alta | … | … |
 
+## Numeri e risultati da citare
+Dal CV e dal racconto: ogni numero con il suo contesto, già pronto da dire. Hanno un id come gli altri punti.
+| id | numero / risultato | contesto (dove, quando, come) |
+|---|---|---|
+| p7 | +300% di fatturato in Latin America | 2023-2024, partendo da zero clienti |
+
 ## Storie pronte (situazione → azione → risultato)
 Tre o cinque, ≤ 40 parole l'una, ciascuna con il titolo con cui la richiamo. Per ogni storia: quali domande copre.
 

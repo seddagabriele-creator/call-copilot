@@ -59,8 +59,27 @@ enum Config {
     static let overlayWidth: CGFloat = 480
     static let overlayHeight: CGFloat = 64
     static let overlayTopInset: CGFloat = 8
-    static let nudgeVisibleSeconds: TimeInterval = 12
-    static let nudgeMinReplaceSeconds: TimeInterval = 8
+
+    // Coach (fase 2)
+    /// Modelli di Claude Code: alias, così seguono l'abbonamento.
+    static let claudeLiveModel = "sonnet"
+    static let claudeBriefModel = "opus"
+    static let claudeTurnTimeoutSeconds: TimeInterval = 45
+    static let claudeBriefTimeoutSeconds: TimeInterval = 240
+    /// Ogni quanto il coach controlla monologhi e silenzi.
+    static let coachTickSeconds: TimeInterval = 5
+    /// Pausa oltre la quale una "corsa" di parlato dell'utente si considera finita.
+    static let speechGapSeconds: TimeInterval = 3
+    /// Quanto resta a schermo una scheda, e una di tipo attenzione.
+    static let cardVisibleSeconds: TimeInterval = 30
+    static let attentionVisibleSeconds: TimeInterval = 15
+    /// Una scheda nuova non sostituisce la precedente prima di così (salvo attenzione).
+    static let cardMinReplaceSeconds: TimeInterval = 8
+    /// Una scheda identica a una già mostrata entro questo tempo viene scartata.
+    static let cardDedupSeconds: TimeInterval = 300
+    static let maxCardPoints = 3
+    static let maxPointWords = 12
+    static let maxPhraseWords = 25
 
     // Dati
     static var dataDirectory: URL {

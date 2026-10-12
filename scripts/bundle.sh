@@ -7,9 +7,12 @@ swift build -c release
 
 APP=build/CallCopilot.app
 rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp .build/release/CallCopilot "$APP/Contents/MacOS/CallCopilot"
 cp Packaging/Info.plist "$APP/Contents/Info.plist"
+# Prompt e template: l'app li legge dal bundle (vedi Resources.swift).
+cp -R prompts "$APP/Contents/Resources/prompts"
+cp -R docs/briefs "$APP/Contents/Resources/briefs"
 
 # Firma. Con un certificato stabile i permessi (microfono, schermo…) restano
 # tra una build e l'altra; con la firma ad hoc macOS li richiede ogni volta.

@@ -4,14 +4,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let session = ListeningSession()
     private var overlay: OverlayPanel?
     private var statusBar: StatusBarController?
+    private var briefWindow: BriefWindowController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let overlay = OverlayPanel()
         self.overlay = overlay
-        statusBar = StatusBarController(session: session)
+        let statusBar = StatusBarController(session: session)
+        self.statusBar = statusBar
+
+        statusBar.onPrepareBrief = { [weak self] in self?.showBriefWindow() }
+        statusBar.onToggleTranscript = { [weak overlay] show in overlay?.setShowTranscript(show) }
 
         session.onPartial = { [weak overlay] speaker, text in
             DispatchQueue.main.async { overlay?.update(speaker: speaker, text: text) }
+        }
+        session.onCard = { [weak overlay] card in
+            DispatchQueue.main.async { overlay?.update(card: card) }
+        }
+        session.onCoachStatus = { [weak statusBar] status in
+            DispatchQueue.main.async { statusBar?.setCoachStatus(status) }
         }
         session.onLanguageChange = { [weak self] name in
             DispatchQueue.main.async {
@@ -35,5 +46,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         session.stop()
+    }
+
+    private func showBriefWindow() {
+        if briefWindow == nil {
+            let controller = BriefWindowController()
+            controller.model.onChange = { [weak self] in self?.statusBar?.refreshBrief() }
+            briefWindow = controller
+        }
+        briefWindow?.show()
     }
 }

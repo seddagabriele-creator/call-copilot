@@ -14,6 +14,7 @@ let package = Package(
                 .linkedFramework("AVFoundation"),
                 .linkedFramework("Speech"),
                 .linkedFramework("NaturalLanguage"),
+                .linkedFramework("PDFKit"),
                 .linkedFramework("ScreenCaptureKit"),
             ]
         ),

@@ -26,7 +26,17 @@ Durante la chiamata non si tocca niente. Parte quando si accende il microfono e 
 
 ## Stato
 
-Fase 1 scritta, da provare sul Mac: cattura delle due voci, trascrizione locale, overlay con le ultime battute. Le fasi successive sono in `docs/SPEC.md`.
+Fase 1 (trascrizione delle due voci) e fase 2 (brief con Opus, coach con Sonnet, scheda sopra la webcam) scritte, in prova sul Mac. Le fasi successive sono in `docs/SPEC.md`.
+
+## Il brief e il coach
+
+Serve **Claude Code** sul Mac, con il login dell'abbonamento: `curl -fsSL https://claude.ai/install.sh | bash`, poi nel Terminale `claude` e segui il login. L'app lo usa in sottofondo: niente chiavi API, niente costi oltre l'abbonamento.
+
+1. Icona → **Prepara brief…**: scegli il tipo e la lingua, racconta la chiamata (con chi, cosa vuoi ottenere, cosa sai), allega CV, annuncio o note. **Prepara il brief con Claude**: Opus scrive il brief nel template; leggilo, correggilo, **Salva**.
+2. **Avvia ascolto**: con un brief attivo parte anche il coach. La voce "Claude: …" nel menu dice cosa sta facendo e quanto ci mette a rispondere.
+3. Quando dall'altra parte fanno una domanda che tocca il brief, o quando manca qualcosa, sopra la webcam compare una scheda: fino a tre punti e una frase pronta. Quando va tutto bene, niente.
+
+Senza brief attivo l'app trascrive e basta.
 
 ## Provarlo (fase 1)
 

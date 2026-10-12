@@ -1,7 +1,8 @@
 import Foundation
 import Speech
 
-/// Una chiamata in ascolto: permessi, lingua, due flussi (io / l'altro), trascrizione su file.
+/// Una chiamata in ascolto: permessi, lingua, due flussi (io / l'altro), trascrizione
+/// su file e, se c'è un brief, il coach che parla con Claude.
 final class ListeningSession {
     enum State {
         case idle
@@ -14,6 +15,8 @@ final class ListeningSession {
     var onStateChange: ((State) -> Void)?
     /// Lingue in uso (o "rilevo la lingua…"), per la barra dei menu.
     var onLanguageChange: ((String) -> Void)?
+    var onCard: ((Card?) -> Void)?
+    var onCoachStatus: ((String) -> Void)?
 
     private(set) var state: State = .idle {
         didSet { onStateChange?(state) }
@@ -26,6 +29,7 @@ final class ListeningSession {
 
     private var pipelines: [StreamPipeline] = []
     private var store: TranscriptStore?
+    private var coach: CallCoach?
     private let decisions = DispatchQueue(label: "it.callcopilot.session")
     /// Lingua corrente di ogni flusso, in modalità automatica.
     private var languages: [Speaker: String] = [:]
@@ -42,27 +46,35 @@ final class ListeningSession {
     }
 
     func stop() {
+        coach?.stop()
+        coach = nil
+        onCard?(nil)
         stopPipelines()
         store = nil
         if case .idle = state { return }
         state = .idle
+        onCoachStatus?("Claude: fermo")
         Log.info("Ascolto fermato")
     }
 
     private func startAsync() async {
         do {
             try await Permissions.request()
-            let mode = try languageMode()
+            let brief = Brief.loadCurrent()
+            let languageCode = brief?.languageCode ?? Settings.languageCode
+            let mode = try languageMode(for: languageCode)
             let store = try TranscriptStore()
             let me = try StreamPipeline(speaker: .me, source: MicCapture(), language: mode)
             let them = try StreamPipeline(speaker: .them, source: SystemAudioCapture(), language: mode)
             for pipeline in [me, them] {
                 pipeline.onPartial = { [weak self] speaker, text in
                     self?.onPartial?(speaker, text)
+                    self?.coach?.notePartial(speaker: speaker, text: text)
                 }
                 pipeline.onUtterance = { [weak self] utterance in
                     store.append(utterance)
                     self?.onPartial?(utterance.speaker, utterance.text)
+                    self?.coach?.noteUtterance(utterance)
                 }
                 pipeline.onLanguageScores = { [weak self] speaker, scores in
                     self?.decisions.async { self?.handleScores(speaker: speaker, scores: scores) }
@@ -83,6 +95,7 @@ final class ListeningSession {
                 let names = candidates.map(\.name).joined(separator: ", ")
                 Log.info("In ascolto, rilevo la lingua tra \(names). Trascrizione: \(store.fileURL.path)")
             }
+            startCoach(brief: brief)
             state = .listening
         } catch {
             stopPipelines()
@@ -92,10 +105,41 @@ final class ListeningSession {
         }
     }
 
-    /// Lingua fissa dal menu, oppure rilevamento tra le lingue che hanno il modello scaricato.
-    private func languageMode() throws -> StreamPipeline.LanguageMode {
-        if !Settings.isAutomatic {
-            return .fixed(code: Settings.languageCode, name: Settings.languageName(for: Settings.languageCode))
+    /// Senza brief si trascrive e basta. Con il brief parte la sessione Claude Code
+    /// con prompts/live.md e il brief come system prompt, e il coach la guida.
+    private func startCoach(brief: Brief?) {
+        guard let brief else {
+            onCoachStatus?("Claude: nessun brief, solo trascrizione")
+            Log.info("Nessun brief attivo: solo trascrizione")
+            return
+        }
+        guard let livePrompt = Resources.prompt("live") else {
+            onCoachStatus?("Claude: prompt live non trovato nell'app")
+            Log.error("prompts/live.md non trovato")
+            return
+        }
+        let system = livePrompt.replacingOccurrences(of: "{{NOME}}", with: Settings.userName)
+            + "\n\n# Brief della chiamata (\(brief.kind.title), \(Settings.languageName(for: brief.languageCode)))\n\n"
+            + brief.body
+        do {
+            let claude = try ClaudeSession(systemPrompt: system, model: Config.claudeLiveModel)
+            let coach = CallCoach(claude: claude)
+            coach.onCard = { [weak self] card in self?.onCard?(card) }
+            coach.onStatus = { [weak self] status in self?.onCoachStatus?(status) }
+            self.coach = coach
+            coach.start()
+            onCoachStatus?("Claude: avvio…")
+        } catch {
+            let message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            Log.error("Coach non avviato: \(message)")
+            onCoachStatus?("Claude: \(message)")
+        }
+    }
+
+    /// Lingua fissa (dal brief o dal menu), oppure rilevamento tra le lingue che hanno il modello.
+    private func languageMode(for languageCode: String) throws -> StreamPipeline.LanguageMode {
+        if languageCode != Settings.autoLanguageCode {
+            return .fixed(code: languageCode, name: Settings.languageName(for: languageCode))
         }
         let candidates = Settings.languages.compactMap { language -> LanguageProbe.Candidate? in
             guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: language.code)),
