@@ -4,6 +4,9 @@ import Foundation
 enum Settings {
     private static let languageKey = "speechLanguage"
 
+    /// Valore speciale: la lingua viene rilevata nei primi secondi di ascolto.
+    static let autoLanguageCode = "auto"
+
     /// Lingue di trascrizione. Ognuna richiede il modello della Dettatura scaricato
     /// sul Mac (Impostazioni di Sistema → Tastiera → Dettatura → Lingue).
     static let languages: [(code: String, name: String)] = [
@@ -12,14 +15,19 @@ enum Settings {
         ("es-ES", "Español"),
     ]
 
+    /// Voci del menu Lingua: automatica più le lingue fisse.
+    static var menuOptions: [(code: String, name: String)] {
+        [(code: autoLanguageCode, name: "Automatica")] + languages
+    }
+
     static var languageCode: String {
-        get { UserDefaults.standard.string(forKey: languageKey) ?? Config.defaultLanguageCode }
+        get { UserDefaults.standard.string(forKey: languageKey) ?? autoLanguageCode }
         set { UserDefaults.standard.set(newValue, forKey: languageKey) }
     }
 
-    static var locale: Locale { Locale(identifier: languageCode) }
+    static var isAutomatic: Bool { languageCode == autoLanguageCode }
 
     static func languageName(for code: String) -> String {
-        languages.first { $0.code == code }?.name ?? code
+        menuOptions.first { $0.code == code }?.name ?? code
     }
 }

@@ -13,6 +13,7 @@ let package = Package(
                 .linkedFramework("SwiftUI"),
                 .linkedFramework("AVFoundation"),
                 .linkedFramework("Speech"),
+                .linkedFramework("NaturalLanguage"),
                 .linkedFramework("ScreenCaptureKit"),
             ]
         ),

@@ -13,6 +13,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         session.onPartial = { [weak overlay] speaker, text in
             DispatchQueue.main.async { overlay?.update(speaker: speaker, text: text) }
         }
+        session.onLanguageChange = { [weak self] name in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.statusBar?.setLanguageLabel(name)
+                self.statusBar?.render(state: self.session.state)
+            }
+        }
         session.onStateChange = { [weak self] state in
             DispatchQueue.main.async {
                 self?.statusBar?.render(state: state)

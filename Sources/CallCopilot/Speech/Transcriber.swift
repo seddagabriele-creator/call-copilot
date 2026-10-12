@@ -19,14 +19,13 @@ final class Transcriber {
 
     var secondsSinceRequestStart: TimeInterval { Date().timeIntervalSince(requestStart) }
 
-    init(queue: DispatchQueue) throws {
+    init(locale: Locale, languageName: String, queue: DispatchQueue) throws {
         self.queue = queue
-        let language = Settings.languageName(for: Settings.languageCode)
-        guard let recognizer = SFSpeechRecognizer(locale: Settings.locale) else {
-            throw CopilotError.localeUnavailable(language: language)
+        guard let recognizer = SFSpeechRecognizer(locale: locale) else {
+            throw CopilotError.localeUnavailable(language: languageName)
         }
         guard recognizer.supportsOnDeviceRecognition else {
-            throw CopilotError.onDeviceUnavailable(language: language)
+            throw CopilotError.onDeviceUnavailable(language: languageName)
         }
         self.recognizer = recognizer
     }

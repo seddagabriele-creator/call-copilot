@@ -3,8 +3,18 @@ import Foundation
 /// Tutti i parametri regolabili dell'app. Nessun numero magico altrove.
 enum Config {
     // Lingua ed etichette
-    /// Lingua di trascrizione finché l'utente non ne sceglie un'altra dal menu (vedi Settings).
+    /// Lingua usata quando il rilevamento automatico non conclude nulla.
     static let defaultLanguageCode = "it-IT"
+
+    // Rilevamento della lingua (modalità Automatica)
+    /// La finestra di ascolto si chiude appena un riconoscitore arriva a tante parole…
+    static let languageProbeWords = 12
+    /// …o comunque dopo questo tempo dall'avvio.
+    static let languageProbeMaxSeconds: TimeInterval = 15
+    /// Attesa dei risultati finali dopo la chiusura della finestra.
+    static let languageProbeCollectSeconds: TimeInterval = 3
+    /// Parole minime perché un flusso possa decidere la lingua.
+    static let languageProbeMinWords = 4
     /// Etichetta dell'altra parte nella trascrizione e nei messaggi a Claude.
     /// L'audio di sistema è un flusso solo: una persona o dieci, è sempre "LORO".
     static let otherSpeakerLabel = "LORO"

@@ -8,6 +8,8 @@ final class StatusBarController: NSObject {
     private let stateItem: NSMenuItem
     private let toggleItem: NSMenuItem
     private let languageMenu = NSMenu()
+    /// Lingua in uso durante l'ascolto (quella rilevata, in modalità automatica).
+    private var languageLabel = ""
 
     init(session: ListeningSession) {
         self.session = session
@@ -18,7 +20,7 @@ final class StatusBarController: NSObject {
         let languageItem = NSMenuItem(title: "Lingua", action: nil, keyEquivalent: "")
         languageItem.submenu = languageMenu
         languageMenu.autoenablesItems = false
-        for language in Settings.languages {
+        for language in Settings.menuOptions {
             let menuItem = NSMenuItem(title: language.name, action: #selector(StatusBarController.selectLanguage(_:)), keyEquivalent: "")
             menuItem.representedObject = language.code
             menuItem.target = self
@@ -54,7 +56,7 @@ final class StatusBarController: NSObject {
             toggleItem.isEnabled = false
         case .listening:
             symbol = "waveform.circle.fill"
-            stateItem.title = "In ascolto (\(Settings.languageName(for: Settings.languageCode)))"
+            stateItem.title = languageLabel.isEmpty ? "In ascolto" : "In ascolto (\(languageLabel))"
             toggleItem.title = "Ferma ascolto"
             toggleItem.isEnabled = true
         case .failed(let message):
@@ -64,6 +66,10 @@ final class StatusBarController: NSObject {
             toggleItem.isEnabled = true
         }
         item.button?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Call Copilot")
+    }
+
+    func setLanguageLabel(_ label: String) {
+        languageLabel = label
     }
 
     private func refreshLanguageMenu() {
