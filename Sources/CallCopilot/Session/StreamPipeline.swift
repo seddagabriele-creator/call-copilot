@@ -3,7 +3,8 @@ import Foundation
 
 /// Un flusso audio → trascrizione → turni, tutto su una coda seriale.
 /// In modalità automatica parte con una sonda che ascolta in tutte le lingue;
-/// la sessione decide la lingua e chiama `activate`.
+/// la sessione decide la lingua di questo flusso e chiama `activate`. Se poi il
+/// riconoscitore resta incerto per troppi turni, la sonda riparte.
 final class StreamPipeline {
     enum LanguageMode {
         case fixed(code: String, name: String)
@@ -18,8 +19,12 @@ final class StreamPipeline {
     private let queue: DispatchQueue
     private let source: AudioSource
     private let detector: TurnDetector
+    /// Lingue tra cui scegliere in modalità automatica; nil se la lingua è fissa.
+    private let candidates: [LanguageProbe.Candidate]?
     private var transcriber: Transcriber?
     private var probe: LanguageProbe?
+    private var recentConfidences: [Double] = []
+    private var lastActivation = Date.distantPast
 
     init(speaker: Speaker, source: AudioSource, language: LanguageMode) throws {
         self.speaker = speaker
@@ -29,11 +34,12 @@ final class StreamPipeline {
 
         switch language {
         case .fixed(let code, let name):
+            candidates = nil
             let transcriber = try Transcriber(locale: Locale(identifier: code), languageName: name, queue: queue)
             wire(transcriber)
             self.transcriber = transcriber
-        case .detect(let candidates):
-            probe = LanguageProbe(candidates: candidates, queue: queue)
+        case .detect(let list):
+            candidates = list
         }
 
         source.onBuffer = { [weak self] buffer in
@@ -63,12 +69,8 @@ final class StreamPipeline {
         queue.sync {
             if let transcriber {
                 transcriber.start()
-            } else if let probe {
-                probe.onScores = { [weak self] scores in
-                    guard let self else { return }
-                    self.onLanguageScores?(self.speaker, scores)
-                }
-                probe.start()
+            } else {
+                startProbe()
             }
         }
         try await source.start()
@@ -86,6 +88,8 @@ final class StreamPipeline {
             wire(transcriber)
             self.transcriber = transcriber
             transcriber.start()
+            recentConfidences = []
+            lastActivation = Date()
             if !heard.isEmpty {
                 detector.update(text: heard)
                 detector.finishTurn()
@@ -103,6 +107,17 @@ final class StreamPipeline {
         }
     }
 
+    private func startProbe() {
+        guard let candidates, probe == nil else { return }
+        let probe = LanguageProbe(candidates: candidates, queue: queue)
+        probe.onScores = { [weak self] scores in
+            guard let self else { return }
+            self.onLanguageScores?(self.speaker, scores)
+        }
+        self.probe = probe
+        probe.start()
+    }
+
     private func wire(_ transcriber: Transcriber) {
         transcriber.onUpdate = { [weak self] text, isFinal in
             guard let self else { return }
@@ -113,6 +128,28 @@ final class StreamPipeline {
                 self.transcriber?.ensureRequest()
             }
         }
+        transcriber.onConfidence = { [weak self] confidence in
+            self?.track(confidence: confidence)
+        }
+    }
+
+    /// Lingua incerta per troppi turni di fila: si torna a rilevare.
+    private func track(confidence: Double) {
+        guard candidates != nil else { return }
+        recentConfidences.append(confidence)
+        if recentConfidences.count > Config.languageRedetectTurns {
+            recentConfidences.removeFirst()
+        }
+        guard recentConfidences.count == Config.languageRedetectTurns else { return }
+        let mean = recentConfidences.reduce(0, +) / Double(recentConfidences.count)
+        guard mean < Config.languageRedetectConfidence,
+              Date().timeIntervalSince(lastActivation) > Config.languageRedetectCooldownSeconds else { return }
+        Log.info("Lingua incerta su \(speaker.label) (confidenza \(String(format: "%.2f", mean))): rilevo di nuovo")
+        recentConfidences = []
+        transcriber?.stop()
+        transcriber = nil
+        detector.finishTurn()
+        startProbe()
     }
 
     /// Una richiesta troppo lunga viene chiusa nella prima pausa utile.

@@ -15,6 +15,12 @@ enum Config {
     static let languageProbeCollectSeconds: TimeInterval = 3
     /// Parole minime perché un flusso possa decidere la lingua.
     static let languageProbeMinWords = 4
+    /// Confidenza media degli ultimi turni sotto la quale la lingua viene rilevata di nuovo…
+    static let languageRedetectConfidence = 0.4
+    /// …calcolata su questi turni di fila…
+    static let languageRedetectTurns = 3
+    /// …e mai più spesso di così sullo stesso flusso.
+    static let languageRedetectCooldownSeconds: TimeInterval = 60
     /// Etichetta dell'altra parte nella trascrizione e nei messaggi a Claude.
     /// L'audio di sistema è un flusso solo: una persona o dieci, è sempre "LORO".
     static let otherSpeakerLabel = "LORO"
@@ -43,6 +49,11 @@ enum Config {
     // Audio di sistema
     static let systemAudioSampleRate = 48_000
     static let systemAudioChannels = 1
+
+    // Microfono
+    /// Cancellazione dell'eco di Apple (voice processing): senza cuffie toglie
+    /// dal microfono l'audio che esce dalle casse, così la riga IO resta pulita.
+    static let micEchoCancellation = true
 
     // Overlay
     static let overlayWidth: CGFloat = 480

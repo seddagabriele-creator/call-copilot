@@ -119,7 +119,7 @@ final class LanguageProbe {
         guard !done else { return }
         let scores = candidates.map { candidate -> Score in
             let text = text(for: candidate.code)
-            let confidence = finalResults[candidate.code].map(Self.meanConfidence) ?? 0
+            let confidence = finalResults[candidate.code]?.meanConfidence ?? 0
             return Score(
                 code: candidate.code,
                 text: text,
@@ -143,17 +143,6 @@ final class LanguageProbe {
 
     private func wordCount(_ text: String) -> Int {
         text.split { $0.isWhitespace }.count
-    }
-
-    /// Confidenza media dei segmenti, pesata sulla durata.
-    private static func meanConfidence(_ result: SFSpeechRecognitionResult) -> Double {
-        let segments = result.bestTranscription.segments
-        guard !segments.isEmpty else { return 0 }
-        let totalDuration = segments.reduce(0.0) { $0 + $1.duration }
-        guard totalDuration > 0 else {
-            return segments.reduce(0.0) { $0 + Double($1.confidence) } / Double(segments.count)
-        }
-        return segments.reduce(0.0) { $0 + Double($1.confidence) * $1.duration } / totalDuration
     }
 
     private static func languageMatch(text: String, code: String) -> Double {

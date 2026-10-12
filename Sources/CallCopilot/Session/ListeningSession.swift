@@ -12,7 +12,7 @@ final class ListeningSession {
 
     var onPartial: ((Speaker, String) -> Void)?
     var onStateChange: ((State) -> Void)?
-    /// Nome della lingua in uso (o "rilevo la lingua…"), per la barra dei menu.
+    /// Lingue in uso (o "rilevo la lingua…"), per la barra dei menu.
     var onLanguageChange: ((String) -> Void)?
 
     private(set) var state: State = .idle {
@@ -27,8 +27,10 @@ final class ListeningSession {
     private var pipelines: [StreamPipeline] = []
     private var store: TranscriptStore?
     private let decisions = DispatchQueue(label: "it.callcopilot.session")
-    private var languageDecided = false
-    private var probeReports: [Speaker: [LanguageProbe.Score]] = [:]
+    /// Lingua corrente di ogni flusso, in modalità automatica.
+    private var languages: [Speaker: String] = [:]
+    /// Flussi con sonda inconclusa, in attesa che l'altro decida.
+    private var waiting: Set<Speaker> = []
 
     func start() {
         switch state {
@@ -67,8 +69,8 @@ final class ListeningSession {
                 }
             }
             self.store = store
-            languageDecided = false
-            probeReports = [:]
+            languages = [:]
+            waiting = []
             pipelines = [me, them]
             try await me.start()
             try await them.start()
@@ -109,9 +111,9 @@ final class ListeningSession {
         return .detect(candidates)
     }
 
+    /// Ogni flusso decide per sé. Se la sonda non conclude: la lingua che quel flusso
+    /// aveva prima, altrimenti quella dell'altro flusso, altrimenti la predefinita.
     private func handleScores(speaker: Speaker, scores: [LanguageProbe.Score]) {
-        guard !languageDecided else { return }
-        probeReports[speaker] = scores
         let summary = scores.map { score in
             "\(score.code) \(format(score.total)) (conf \(format(score.confidence)), testo \(format(score.languageMatch)), \(score.words) parole)"
         }
@@ -119,25 +121,49 @@ final class ListeningSession {
 
         if let best = scores.max(by: { $0.total < $1.total }),
            best.words >= Config.languageProbeMinWords, best.total > 0 {
-            decide(code: best.code, reason: "rilevata su \(speaker.label)")
-        } else if probeReports.count >= pipelines.count {
-            decide(code: Config.defaultLanguageCode, reason: "non rilevata, uso la predefinita")
+            apply(code: best.code, to: speaker, reason: "rilevata")
+            for other in waiting {
+                apply(code: best.code, to: other, reason: "non rilevata, come \(speaker.label)")
+            }
+            waiting = []
+        } else if let previous = languages[speaker] {
+            apply(code: previous, to: speaker, reason: "non rilevata, resto su quella di prima")
+        } else if let other = languages.first(where: { $0.key != speaker })?.value {
+            apply(code: other, to: speaker, reason: "non rilevata, come l'altro flusso")
+        } else {
+            waiting.insert(speaker)
+            if waiting.count >= pipelines.count {
+                for pending in waiting {
+                    apply(code: Config.defaultLanguageCode, to: pending, reason: "non rilevata, uso la predefinita")
+                }
+                waiting = []
+            }
         }
     }
 
-    private func decide(code: String, reason: String) {
-        languageDecided = true
+    private func apply(code: String, to speaker: Speaker, reason: String) {
+        languages[speaker] = code
         let name = Settings.languageName(for: code)
-        Log.info("Lingua: \(name) (\(reason))")
-        onLanguageChange?(name)
-        for pipeline in pipelines {
-            do {
-                try pipeline.activate(code: code, name: name)
-            } catch {
-                let message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
-                Log.error("Trascrizione \(pipeline.speaker.label) non avviata: \(message)")
-            }
+        Log.info("Lingua \(speaker.label): \(name) (\(reason))")
+        onLanguageChange?(languageLabel())
+        guard let pipeline = pipelines.first(where: { $0.speaker == speaker }) else { return }
+        do {
+            try pipeline.activate(code: code, name: name)
+        } catch {
+            let message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            Log.error("Trascrizione \(speaker.label) non avviata: \(message)")
         }
+    }
+
+    /// "Italiano" se tutti i flussi sono nella stessa lingua, altrimenti "IO Italiano · LORO English".
+    private func languageLabel() -> String {
+        let codes = Set(languages.values)
+        if codes.count == 1, let only = codes.first {
+            return Settings.languageName(for: only)
+        }
+        return [Speaker.me, .them]
+            .compactMap { speaker in languages[speaker].map { "\(speaker.label) \(Settings.languageName(for: $0))" } }
+            .joined(separator: " · ")
     }
 
     private func format(_ value: Double) -> String {
