@@ -7,6 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var briefWindow: BriefWindowController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        MainMenu.install()
         let overlay = OverlayPanel()
         self.overlay = overlay
         let statusBar = StatusBarController(session: session)
