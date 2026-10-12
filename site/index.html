@@ -235,7 +235,7 @@
                     <ul class="prose-copy list-disc pl-6 space-y-2">
                         <li><strong>Microphone</strong>: your voice.</li>
                         <li><strong>Speech Recognition</strong>: transcription, which runs on the Mac (no audio leaves it).</li>
-                        <li><strong>Screen Recording</strong>: this is how macOS lets an app hear the <em>system audio</em>, meaning the other people on the call. Enable Call Copilot in System Settings → Privacy &amp; Security → Screen Recording, then <strong>Quit and reopen the app</strong>: that permission only applies after a relaunch.</li>
+                        <li><strong>Screen Recording</strong>: this is how macOS lets an app hear the <em>system audio</em>, meaning the other people on the call. Enable Call Copilot in System Settings → Privacy &amp; Security → Screen Recording, then <strong>Quit and reopen the app</strong>: that permission only applies after a relaunch. Without it the app still runs, microphone only, and says so in the menu (see the <a href="#faq-screen-recording" class="underline">FAQ</a>).</li>
                     </ul>
                 </div>
             </div>
@@ -441,9 +441,9 @@ First brief: a job interview. Use the CV and cover letters attached for profile,
                 <summary class="flex justify-between items-center font-bold text-xl md:text-2xl font-syne py-2">“Claude Code not found.” <i data-lucide="chevron-down" class="w-6 h-6 chev transition-transform shrink-0"></i></summary>
                 <p class="prose-copy mt-2">Do step C of the setup. The app looks in <code>~/.local/bin</code>, <code>/opt/homebrew/bin</code> and <code>/usr/local/bin</code>, and asks your login shell as a last resort. If you installed it with npm under a Node version manager, the native installer above is the easy fix.</p>
             </details>
-            <details class="border-b-2 border-brand-text/30 pb-4">
-                <summary class="flex justify-between items-center font-bold text-xl md:text-2xl font-syne py-2">Screen Recording is enabled, but the app says it is missing. <i data-lucide="chevron-down" class="w-6 h-6 chev transition-transform shrink-0"></i></summary>
-                <p class="prose-copy mt-2">The switch you see belongs to an older build: macOS treats a differently signed build as a new app. Quit the app (Esci), in System Settings → Privacy &amp; Security → Screen Recording select CallCopilot and press <strong>–</strong>, reopen the app, Avvia ascolto, grant it again, Esci, reopen. Builds are now signed with one stable identity, so this should only happen once, when coming from an early build.</p>
+            <details id="faq-screen-recording" class="border-b-2 border-brand-text/30 pb-4">
+                <summary class="flex justify-between items-center font-bold text-xl md:text-2xl font-syne py-2">Screen Recording is on, but the menu says “Solo microfono” (mic only). <i data-lucide="chevron-down" class="w-6 h-6 chev transition-transform shrink-0"></i></summary>
+                <p class="prose-copy mt-2">macOS saved that permission for a different copy of the app (an earlier build), so the switch is on but does not count. The app keeps going with your microphone only: you still get the IO line, but not the other people. Fix it once: quit the app (Esci), open Terminal, paste <code>tccutil reset ScreenCapture it.callcopilot.app</code> and press Enter, reopen the app, Avvia ascolto, choose “Open System Settings” in the dialog and enable CallCopilot, Esci, reopen. Builds are signed with one stable identity, so after this it holds across updates. The exact reason is in <code>~/CallCopilot/logs/app.log</code> (menu → Apri cartella dati → logs).</p>
             </details>
             <details class="border-b-2 border-brand-text/30 pb-4">
                 <summary class="flex justify-between items-center font-bold text-xl md:text-2xl font-syne py-2">Does it work with Zoom, Teams, WhatsApp, the phone? <i data-lucide="chevron-down" class="w-6 h-6 chev transition-transform shrink-0"></i></summary>
@@ -518,6 +518,18 @@ First brief: a job interview. Use the CV and cover letters attached for profile,
 
     <script>
         lucide.createIcons();
+
+        // A link to a FAQ entry (also from the app's menu) opens that entry.
+        function openLinkedFaq() {
+            const target = location.hash && document.querySelector(location.hash);
+            const entry = target && target.closest('details');
+            if (entry) {
+                entry.open = true;
+                entry.scrollIntoView({ block: 'start' });
+            }
+        }
+        openLinkedFaq();
+        window.addEventListener('hashchange', openLinkedFaq);
 
         const menuBtn = document.getElementById('menu-btn');
         const mobileMenu = document.getElementById('mobile-menu');

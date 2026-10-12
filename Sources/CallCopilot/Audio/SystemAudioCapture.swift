@@ -9,6 +9,12 @@ final class SystemAudioCapture: NSObject, AudioSource, SCStreamOutput, SCStreamD
     private var stream: SCStream?
     private let queue = DispatchQueue(label: "it.callcopilot.systemaudio")
 
+    /// Vero se ScreenCaptureKit ha rifiutato perché manca (o non vale) il permesso
+    /// Registrazione schermo.
+    static func isPermissionError(_ error: Error) -> Bool {
+        (error as? SCStreamError)?.code == .userDeclined
+    }
+
     func start() async throws {
         let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false)
         guard let display = content.displays.first else { throw CopilotError.noDisplay }

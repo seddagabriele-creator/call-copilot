@@ -25,6 +25,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         session.onCoachStatus = { [weak statusBar] status in
             DispatchQueue.main.async { statusBar?.setCoachStatus(status) }
         }
+        session.onWarning = { [weak statusBar] warning in
+            DispatchQueue.main.async { statusBar?.setWarning(warning) }
+        }
         session.onLanguageChange = { [weak self] name in
             DispatchQueue.main.async {
                 guard let self else { return }

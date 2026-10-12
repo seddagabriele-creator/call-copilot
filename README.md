@@ -58,7 +58,9 @@ La trascrizione usa i modelli della Dettatura di macOS, che vanno scaricati una 
 
 Senza cuffie il microfono sentirebbe anche l'altra voce dalle casse: l'app attiva la cancellazione dell'eco di macOS (la stessa delle videochiamate) per tenere pulita la riga IO. Se nella riga IO compaiono comunque parole dell'altra voce, usa le cuffie.
 
-Firma: le build di GitHub usano un certificato auto-firmato stabile ("CallCopilot Dev"), tenuto nei secret del repo (`SIGNING_P12_BASE64`, `SIGNING_P12_PASSWORD`): per macOS ogni build è la stessa app e i permessi restano tra un aggiornamento e l'altro. Senza i secret la firma è ad hoc e i permessi vengono richiesti a ogni build. Compilando in locale, lo script usa un certificato "Apple Development" o "CallCopilot" se presente nel portachiavi (lo stesso `.p12` importato in Accesso Portachiavi va bene), altrimenti firma ad hoc.
+Firma: le build sono firmate ad hoc con un requisito designato stabile (`identifier "it.callcopilot.app"`), che è ciò che macOS salva quando concedi un permesso: così ogni build è la stessa app e i permessi restano tra un aggiornamento e l'altro. Non è una firma Apple: il tasto destro → Apri al primo avvio resta. Un certificato auto-firmato non serve allo scopo: sui Mac che non lo conoscono la firma risulta non attendibile e la Registrazione schermo, pur accesa, non vale.
+
+Se la Registrazione schermo risulta abilitata ma l'app dice che manca, l'app continua con il solo microfono e lo scrive nel menu (voce "Come risolvere…"); il motivo esatto è in `~/CallCopilot/logs/app.log`. Rimedio: Esci, nel Terminale `tccutil reset ScreenCapture it.callcopilot.app`, riapri, Avvia ascolto e concedi di nuovo.
 
 ## Struttura
 

@@ -9,6 +9,8 @@ final class StatusBarController: NSObject {
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let session: ListeningSession
     private let stateItem: NSMenuItem
+    private let warningItem: NSMenuItem
+    private let helpItem: NSMenuItem
     private let coachItem: NSMenuItem
     private let briefItem: NSMenuItem
     private let toggleItem: NSMenuItem
@@ -20,6 +22,8 @@ final class StatusBarController: NSObject {
     init(session: ListeningSession) {
         self.session = session
         stateItem = NSMenuItem(title: "Fermo", action: nil, keyEquivalent: "")
+        warningItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
+        helpItem = NSMenuItem(title: "Come risolvere…", action: #selector(StatusBarController.openHelp), keyEquivalent: "")
         coachItem = NSMenuItem(title: "Claude: fermo", action: nil, keyEquivalent: "")
         briefItem = NSMenuItem(title: "Brief: nessuno", action: nil, keyEquivalent: "")
         toggleItem = NSMenuItem(title: "Avvia ascolto", action: #selector(StatusBarController.toggle), keyEquivalent: "")
@@ -40,10 +44,13 @@ final class StatusBarController: NSObject {
 
         let folderItem = NSMenuItem(title: "Apri cartella dati", action: #selector(StatusBarController.openFolder), keyEquivalent: "")
         let quitItem = NSMenuItem(title: "Esci", action: #selector(StatusBarController.quit), keyEquivalent: "q")
-        for menuItem in [toggleItem, prepareItem, transcriptItem, folderItem, quitItem] {
+        for menuItem in [toggleItem, prepareItem, transcriptItem, folderItem, helpItem, quitItem] {
             menuItem.target = self
         }
         stateItem.isEnabled = false
+        warningItem.isEnabled = false
+        warningItem.image = NSImage(systemSymbolName: "exclamationmark.triangle", accessibilityDescription: "Avviso")
+        setWarning(nil)
         coachItem.isEnabled = false
         briefItem.isEnabled = false
         transcriptItem.state = Settings.showTranscriptInOverlay ? .on : .off
@@ -51,7 +58,7 @@ final class StatusBarController: NSObject {
         let menu = NSMenu()
         menu.autoenablesItems = false
         menu.items = [
-            stateItem, coachItem, briefItem,
+            stateItem, warningItem, helpItem, coachItem, briefItem,
             .separator(),
             toggleItem, prepareItem, languageItem, transcriptItem, folderItem,
             .separator(),
@@ -94,6 +101,13 @@ final class StatusBarController: NSObject {
 
     func setCoachStatus(_ status: String) {
         coachItem.title = status
+    }
+
+    /// Avviso sotto lo stato (es. "Solo microfono: …") con il link alle istruzioni; nil lo toglie.
+    func setWarning(_ warning: String?) {
+        warningItem.title = warning ?? ""
+        warningItem.isHidden = warning == nil
+        helpItem.isHidden = warning == nil
     }
 
     func refreshBrief() {
@@ -141,6 +155,10 @@ final class StatusBarController: NSObject {
             session.stop()
             session.start()
         }
+    }
+
+    @objc private func openHelp() {
+        NSWorkspace.shared.open(Config.helpURL)
     }
 
     @objc private func openFolder() {

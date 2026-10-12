@@ -2,8 +2,10 @@ import AVFoundation
 import CoreGraphics
 import Speech
 
-/// I tre permessi che servono: microfono, riconoscimento vocale, registrazione schermo
-/// (quest'ultimo per l'audio di sistema via ScreenCaptureKit).
+/// Microfono e riconoscimento vocale si chiedono prima di partire. La Registrazione
+/// schermo (che su macOS copre l'audio di sistema) non si verifica a priori: il
+/// "preflight" di macOS risponde male dopo gli aggiornamenti dell'app, quindi si
+/// tenta la cattura vera e si guarda l'errore (vedi ListeningSession).
 enum Permissions {
     static func request() async throws {
         guard await AVCaptureDevice.requestAccess(for: .audio) else {
@@ -18,11 +20,15 @@ enum Permissions {
         guard speech == .authorized else {
             throw CopilotError.speechDenied
         }
+    }
 
-        if !CGPreflightScreenCaptureAccess() {
-            // Mostra la richiesta di sistema; il permesso vale dal prossimo avvio.
-            CGRequestScreenCaptureAccess()
-            throw CopilotError.screenCaptureDenied
-        }
+    /// Solo per il log: cosa crede macOS del permesso Registrazione schermo.
+    static func screenCapturePreflight() -> Bool {
+        CGPreflightScreenCaptureAccess()
+    }
+
+    /// Mostra la richiesta di sistema, se non è mai stata mostrata a questa app.
+    static func requestScreenCapture() {
+        CGRequestScreenCaptureAccess()
     }
 }

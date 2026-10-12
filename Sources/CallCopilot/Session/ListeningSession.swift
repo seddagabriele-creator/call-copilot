@@ -17,6 +17,8 @@ final class ListeningSession {
     var onLanguageChange: ((String) -> Void)?
     var onCard: ((Card?) -> Void)?
     var onCoachStatus: ((String) -> Void)?
+    /// Avviso non bloccante (es. audio di sistema assente); nil quando rientra.
+    var onWarning: ((String?) -> Void)?
 
     private(set) var state: State = .idle {
         didSet { onStateChange?(state) }
@@ -51,6 +53,7 @@ final class ListeningSession {
         onCard?(nil)
         stopPipelines()
         store = nil
+        onWarning?(nil)
         if case .idle = state { return }
         state = .idle
         onCoachStatus?("Claude: fermo")
@@ -60,6 +63,7 @@ final class ListeningSession {
     private func startAsync() async {
         do {
             try await Permissions.request()
+            onWarning?(nil)
             let brief = Brief.loadCurrent()
             let languageCode = brief?.languageCode ?? Settings.languageCode
             let mode = try languageMode(for: languageCode)
@@ -85,7 +89,7 @@ final class ListeningSession {
             waiting = []
             pipelines = [me, them]
             try await me.start()
-            try await them.start()
+            await startSystemAudio(them)
             switch mode {
             case .fixed(_, let name):
                 onLanguageChange?(name)
@@ -102,6 +106,30 @@ final class ListeningSession {
             let message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
             Log.error("Avvio fallito: \(message)")
             state = .failed(message)
+        }
+    }
+
+    /// L'audio di sistema passa dalla Registrazione schermo, che macOS a volte mostra
+    /// concessa e poi nega (permesso salvato per un'altra copia dell'app). Non ci si
+    /// fida del "preflight": si prova la cattura vera e, se fallisce, si va avanti con
+    /// il solo microfono, si scrive nel log il motivo esatto e si avvisa nel menu.
+    private func startSystemAudio(_ pipeline: StreamPipeline) async {
+        do {
+            try await pipeline.start()
+        } catch {
+            pipeline.stop()
+            pipelines.removeAll { $0 === pipeline }
+            let nsError = error as NSError
+            let message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            Log.error("Audio di sistema non avviato: \(message) [\(nsError.domain) \(nsError.code)]. "
+                + "Preflight Registrazione schermo: \(Permissions.screenCapturePreflight()). App: \(Bundle.main.bundleURL.path)")
+            if SystemAudioCapture.isPermissionError(error) {
+                Log.error(CopilotError.screenCaptureDenied.errorDescription ?? "")
+                Permissions.requestScreenCapture()
+                onWarning?("Solo microfono: Registrazione schermo negata da macOS")
+            } else {
+                onWarning?("Solo microfono: audio di sistema non disponibile")
+            }
         }
     }
 

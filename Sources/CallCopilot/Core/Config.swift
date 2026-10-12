@@ -81,6 +81,10 @@ enum Config {
     static let maxPointWords = 12
     static let maxPhraseWords = 25
 
+    // Aiuto
+    /// Istruzioni sul sito, aperte dal menu quando c'è un avviso.
+    static let helpURL = URL(string: "https://call-copilot-ten.vercel.app/#faq-screen-recording")!
+
     // Dati
     static var dataDirectory: URL {
         FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("CallCopilot", isDirectory: true)
