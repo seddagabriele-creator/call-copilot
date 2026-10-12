@@ -30,7 +30,9 @@ Fase 1 scritta, da provare sul Mac: cattura delle due voci, trascrizione locale,
 
 ## Provarlo (fase 1)
 
-Serve un Mac con macOS 14 e gli strumenti da riga di comando di Xcode (`xcode-select --install`, oppure Xcode dall'App Store).
+**Senza installare niente.** Ogni push su `main` viene compilato da GitHub su un Mac virtuale e pubblicato qui: [ultima build](https://github.com/seddagabriele-creator/call-copilot/releases/tag/latest). Scarica `CallCopilot.zip`, estrai, sposta `CallCopilot.app` in Applicazioni. La prima volta aprila con tasto destro → Apri: è firmata senza certificato Apple e macOS chiede conferma. L'app vive nella barra dei menu (icona a forma d'onda), non nel Dock.
+
+**Oppure compilando sul Mac**, con gli strumenti da riga di comando di Xcode (`xcode-select --install`):
 
 ```
 git clone https://github.com/seddagabriele-creator/call-copilot
@@ -44,7 +46,7 @@ Se l'app dice che la trascrizione locale in italiano non è disponibile: Imposta
 
 Usa le cuffie: con le casse, il microfono sente anche l'altra voce e le due trascrizioni si mescolano.
 
-Firma: se nel portachiavi c'è un certificato "Apple Development" (lo crea Xcode con il tuo Apple ID) o uno chiamato "CallCopilot" (Accesso Portachiavi → Assistente Certificato → Crea un certificato, tipo "Firma codice"), lo script lo usa e i permessi restano tra una build e l'altra. Altrimenti firma ad hoc e macOS li richiede a ogni build.
+Firma: le build di GitHub sono firmate ad hoc, quindi per macOS ogni nuova build è un'app nuova e richiede di nuovo i permessi. Compilando in locale, se nel portachiavi c'è un certificato "Apple Development" (lo crea Xcode con il tuo Apple ID) o uno chiamato "CallCopilot" (Accesso Portachiavi → Assistente Certificato → Crea un certificato, tipo "Firma codice"), lo script lo usa e i permessi restano tra una build e l'altra.
 
 ## Struttura
 
