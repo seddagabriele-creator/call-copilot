@@ -1,18 +1,30 @@
 import AppKit
 
-/// Icona nella barra dei menu: avvia/ferma l'ascolto, apre la cartella dati, esce.
-/// È l'unica interfaccia oltre all'overlay, e in chiamata non si tocca.
+/// Icona nella barra dei menu: avvia/ferma l'ascolto, sceglie la lingua, apre la
+/// cartella dati, esce. È l'unica interfaccia oltre all'overlay, e in chiamata non si tocca.
 final class StatusBarController: NSObject {
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let session: ListeningSession
     private let stateItem: NSMenuItem
     private let toggleItem: NSMenuItem
+    private let languageMenu = NSMenu()
 
     init(session: ListeningSession) {
         self.session = session
         stateItem = NSMenuItem(title: "Fermo", action: nil, keyEquivalent: "")
         toggleItem = NSMenuItem(title: "Avvia ascolto", action: #selector(StatusBarController.toggle), keyEquivalent: "")
         super.init()
+
+        let languageItem = NSMenuItem(title: "Lingua", action: nil, keyEquivalent: "")
+        languageItem.submenu = languageMenu
+        languageMenu.autoenablesItems = false
+        for language in Settings.languages {
+            let menuItem = NSMenuItem(title: language.name, action: #selector(StatusBarController.selectLanguage(_:)), keyEquivalent: "")
+            menuItem.representedObject = language.code
+            menuItem.target = self
+            languageMenu.addItem(menuItem)
+        }
+        refreshLanguageMenu()
 
         let folderItem = NSMenuItem(title: "Apri cartella dati", action: #selector(StatusBarController.openFolder), keyEquivalent: "")
         let quitItem = NSMenuItem(title: "Esci", action: #selector(StatusBarController.quit), keyEquivalent: "q")
@@ -23,7 +35,7 @@ final class StatusBarController: NSObject {
 
         let menu = NSMenu()
         menu.autoenablesItems = false
-        menu.items = [stateItem, .separator(), toggleItem, folderItem, .separator(), quitItem]
+        menu.items = [stateItem, .separator(), toggleItem, languageItem, folderItem, .separator(), quitItem]
         item.menu = menu
         render(state: .idle)
     }
@@ -42,7 +54,7 @@ final class StatusBarController: NSObject {
             toggleItem.isEnabled = false
         case .listening:
             symbol = "waveform.circle.fill"
-            stateItem.title = "In ascolto"
+            stateItem.title = "In ascolto (\(Settings.languageName(for: Settings.languageCode)))"
             toggleItem.title = "Ferma ascolto"
             toggleItem.isEnabled = true
         case .failed(let message):
@@ -54,10 +66,29 @@ final class StatusBarController: NSObject {
         item.button?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Call Copilot")
     }
 
+    private func refreshLanguageMenu() {
+        for menuItem in languageMenu.items {
+            let code = menuItem.representedObject as? String
+            menuItem.state = code == Settings.languageCode ? .on : .off
+        }
+    }
+
     @objc private func toggle() {
         if session.isRunning {
             session.stop()
         } else {
+            session.start()
+        }
+    }
+
+    /// Cambia lingua; se l'ascolto è in corso riparte con la lingua nuova.
+    @objc private func selectLanguage(_ sender: NSMenuItem) {
+        guard let code = sender.representedObject as? String, code != Settings.languageCode else { return }
+        Settings.languageCode = code
+        refreshLanguageMenu()
+        Log.info("Lingua: \(Settings.languageName(for: code))")
+        if session.isRunning {
+            session.stop()
             session.start()
         }
     }

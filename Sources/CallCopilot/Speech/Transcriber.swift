@@ -21,11 +21,12 @@ final class Transcriber {
 
     init(queue: DispatchQueue) throws {
         self.queue = queue
-        guard let recognizer = SFSpeechRecognizer(locale: Config.locale) else {
-            throw CopilotError.localeUnavailable
+        let language = Settings.languageName(for: Settings.languageCode)
+        guard let recognizer = SFSpeechRecognizer(locale: Settings.locale) else {
+            throw CopilotError.localeUnavailable(language: language)
         }
         guard recognizer.supportsOnDeviceRecognition else {
-            throw CopilotError.onDeviceUnavailable
+            throw CopilotError.onDeviceUnavailable(language: language)
         }
         self.recognizer = recognizer
     }

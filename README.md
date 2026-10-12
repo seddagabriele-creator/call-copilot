@@ -42,7 +42,7 @@ scripts/run.sh
 
 Al primo avvio macOS chiede tre permessi: Microfono, Riconoscimento vocale e Registrazione schermo (serve per sentire l'audio di sistema; dopo averlo abilitato, rilancia `scripts/run.sh`). Poi, dall'icona nella barra dei menu, "Avvia ascolto": sopra la webcam compaiono le ultime parole tue (IO) e degli altri partecipanti (LORO: l'audio di sistema è un flusso solo, che siano una persona o dieci). La trascrizione finisce in `~/CallCopilot/transcripts/`, il log in `~/CallCopilot/logs/app.log`.
 
-Se l'app dice che la trascrizione locale in italiano non è disponibile: Impostazioni di Sistema → Tastiera → Dettatura, attivala e aggiungi Italiano (scarica il modello).
+La trascrizione usa i modelli della Dettatura di macOS, che vanno scaricati una volta: Impostazioni di Sistema → Tastiera → Dettatura → Lingue, aggiungi Italiano, English e Español (sono quelle che l'app offre nel menu **Lingua**). Finché manca il modello della lingua scelta, l'app lo dice nel menu.
 
 Usa le cuffie: con le casse, il microfono sente anche l'altra voce e le due trascrizioni si mescolano.
 

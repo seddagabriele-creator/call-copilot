@@ -3,7 +3,8 @@ import Foundation
 /// Tutti i parametri regolabili dell'app. Nessun numero magico altrove.
 enum Config {
     // Lingua ed etichette
-    static let locale = Locale(identifier: "it-IT")
+    /// Lingua di trascrizione finché l'utente non ne sceglie un'altra dal menu (vedi Settings).
+    static let defaultLanguageCode = "it-IT"
     /// Etichetta dell'altra parte nella trascrizione e nei messaggi a Claude.
     /// L'audio di sistema è un flusso solo: una persona o dieci, è sempre "LORO".
     static let otherSpeakerLabel = "LORO"

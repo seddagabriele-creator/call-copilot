@@ -72,7 +72,7 @@ Mac di riferimento: MacBook Pro 13" M1 (2020), 8 GB, macOS Sonoma 14.4. Niente m
 |---|---|---|
 | Cattura microfono | `AVAudioEngine` | permesso Microfono |
 | Cattura audio di sistema | ScreenCaptureKit, solo audio (video 2×2 a 1 fps) | permesso Registrazione schermo. Alternativa se il permesso dà fastidio: CoreAudio process tap (macOS 14.2+). |
-| Trascrizione | `SFSpeechRecognizer` on-device in italiano (il motore della Dettatura di Sonoma); con macOS 26 si passerebbe a `SpeechAnalyzer`; Whistle (leggero) o whisper.cpp (qualità) solo se non basta, vedi §11 | zero costo, zero rete. Una richiesta per turno: ogni fine turno ne apre una nuova. |
+| Trascrizione | `SFSpeechRecognizer` on-device (il motore della Dettatura di Sonoma) in italiano, inglese o spagnolo: lingua scelta dal menu, in F2 dal brief; con macOS 26 si passerebbe a `SpeechAnalyzer`; Whistle (leggero) o whisper.cpp (qualità) solo se non basta, vedi §11 | zero costo, zero rete. Una richiesta per turno: ogni fine turno ne apre una nuova. Serve il modello della lingua scaricato nelle impostazioni Dettatura. |
 | Rilevamento turni | testo parziale che smette di cambiare per 1,2 s, oppure risultato finale del riconoscitore | per flusso; un VAD energetico si aggiunge in F2 se serve per `silenzio` |
 | Build | Swift Package + `scripts/bundle.sh` che crea `CallCopilot.app` e la firma (certificato di sviluppo se c'è, altrimenti ad hoc) | niente progetto Xcode da mantenere |
 | Ponte Claude | Claude Code headless: `claude -p --output-format json --model sonnet --resume <id> --append-system-prompt "$(cat prompts/live.md)"` | Se l'avvio del processo pesa sulla latenza (P5), sidecar Node con Agent SDK che tiene vivo processo e sessione. Da misurare in F2. |

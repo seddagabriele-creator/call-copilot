@@ -5,8 +5,8 @@ enum CopilotError: LocalizedError {
     case microphoneDenied
     case speechDenied
     case screenCaptureDenied
-    case localeUnavailable
-    case onDeviceUnavailable
+    case localeUnavailable(language: String)
+    case onDeviceUnavailable(language: String)
     case noDisplay
     case noMicrophone
 
@@ -18,10 +18,10 @@ enum CopilotError: LocalizedError {
             return "Manca il permesso Riconoscimento vocale: Impostazioni di Sistema → Privacy e sicurezza → Riconoscimento vocale."
         case .screenCaptureDenied:
             return "Per l'audio di sistema serve Registrazione schermo: abilita Call Copilot in Impostazioni di Sistema → Privacy e sicurezza → Registrazione schermo, poi riavvia l'app."
-        case .localeUnavailable:
-            return "Riconoscimento vocale non disponibile per l'italiano su questo Mac."
-        case .onDeviceUnavailable:
-            return "Trascrizione locale in italiano non disponibile: Impostazioni di Sistema → Tastiera → Dettatura, attivala e aggiungi Italiano."
+        case .localeUnavailable(let language):
+            return "Riconoscimento vocale non disponibile per \(language) su questo Mac."
+        case .onDeviceUnavailable(let language):
+            return "Modello \(language) non scaricato: Impostazioni di Sistema → Tastiera → Dettatura → Lingue, aggiungi \(language), poi Riprova."
         case .noDisplay:
             return "Nessuno schermo da cui catturare l'audio di sistema."
         case .noMicrophone:
