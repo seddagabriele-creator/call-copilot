@@ -58,7 +58,7 @@ La trascrizione usa i modelli della Dettatura di macOS, che vanno scaricati una 
 
 Senza cuffie il microfono sentirebbe anche l'altra voce dalle casse: l'app attiva la cancellazione dell'eco di macOS (la stessa delle videochiamate) per tenere pulita la riga IO. Se nella riga IO compaiono comunque parole dell'altra voce, usa le cuffie.
 
-Firma: le build di GitHub sono firmate ad hoc, quindi per macOS ogni nuova build è un'app nuova e richiede di nuovo i permessi. Compilando in locale, se nel portachiavi c'è un certificato "Apple Development" (lo crea Xcode con il tuo Apple ID) o uno chiamato "CallCopilot" (Accesso Portachiavi → Assistente Certificato → Crea un certificato, tipo "Firma codice"), lo script lo usa e i permessi restano tra una build e l'altra.
+Firma: le build di GitHub usano un certificato auto-firmato stabile ("CallCopilot Dev"), tenuto nei secret del repo (`SIGNING_P12_BASE64`, `SIGNING_P12_PASSWORD`): per macOS ogni build è la stessa app e i permessi restano tra un aggiornamento e l'altro. Senza i secret la firma è ad hoc e i permessi vengono richiesti a ogni build. Compilando in locale, lo script usa un certificato "Apple Development" o "CallCopilot" se presente nel portachiavi (lo stesso `.p12` importato in Accesso Portachiavi va bene), altrimenti firma ad hoc.
 
 ## Struttura
 

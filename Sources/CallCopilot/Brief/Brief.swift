@@ -61,10 +61,14 @@ struct Brief {
         )
     }
 
-    /// Titolo dal corpo: la prima riga non vuota, senza i cancelletti.
+    /// Titolo dal corpo: la prima riga non vuota, senza cancelletti e senza il "Brief:" iniziale.
     static func title(from body: String) -> String {
         let first = body.components(separatedBy: "\n").first { !$0.trimmingCharacters(in: .whitespaces).isEmpty } ?? ""
-        return first.trimmingCharacters(in: CharacterSet(charactersIn: "# ").union(.whitespaces))
+        var title = first.trimmingCharacters(in: CharacterSet(charactersIn: "# ").union(.whitespaces))
+        if title.lowercased().hasPrefix("brief:") {
+            title = String(title.dropFirst("brief:".count)).trimmingCharacters(in: .whitespaces)
+        }
+        return title
     }
 
     func serialized() -> String {
