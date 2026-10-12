@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Call Copilot — a silent coach for the calls that matter</title>
+    <meta name="description" content="Call Copilot listens to both sides of your Google Meet or phone call, compares it with a brief you prepared, and shows a card above your webcam: what to say now, a ready phrase, a warning. Runs on your Mac with your Claude subscription.">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Syne:wght@400;500;600;700;800&family=Titan+One&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'brand-bg': '#f4f1ea',
+                        'brand-text': '#ea4c2a',
+                        'brand-blue': '#2d76b1',
+                        'brand-ink': '#1b1a17',
+                    },
+                    fontFamily: {
+                        'titan': ['"Titan One"', 'cursive'],
+                        'syne': ['"Syne"', 'sans-serif'],
+                        'inter': ['"Inter"', 'sans-serif'],
+                    },
+                    animation: {
+                        'marquee': 'marquee 25s linear infinite',
+                        'bounce-slow': 'bounce 3s infinite',
+                    },
+                    keyframes: {
+                        marquee: {
+                            '0%': { transform: 'translateX(0%)' },
+                            '100%': { transform: 'translateX(-100%)' },
+                        },
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { background-color: #f4f1ea; color: #ea4c2a; font-family: 'Syne', sans-serif; overflow-x: hidden; }
+        ::selection { background-color: #ea4c2a; color: #f4f1ea; }
+        ::-webkit-scrollbar { display: none; }
+        .prose-copy { font-family: 'Inter', sans-serif; font-size: 1.125rem; line-height: 1.7; opacity: 0.9; }
+        .prose-copy strong { font-weight: 600; }
+        code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+        .cmd { background: rgba(234, 76, 42, 0.06); border: 2px solid rgba(234, 76, 42, 0.35); border-radius: 1rem; padding: 1rem 1.25rem; font-size: 0.95rem; overflow-x: auto; white-space: pre; position: relative; }
+        .kbd { font-family: 'Inter', sans-serif; font-weight: 600; background: rgba(234, 76, 42, 0.08); border: 1px solid rgba(234, 76, 42, 0.35); border-radius: 0.4rem; padding: 0.05rem 0.45rem; white-space: nowrap; }
+        details > summary { list-style: none; cursor: pointer; }
+        details > summary::-webkit-details-marker { display: none; }
+        details[open] .chev { transform: rotate(180deg); }
+        .step-num { font-family: 'Titan One', cursive; font-size: 2.25rem; line-height: 1; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- NAVBAR -->
+    <nav id="navbar" class="fixed top-0 w-full z-50 px-6 py-4 flex justify-between items-center transition-all duration-300 bg-[#f4f1ea]/90 backdrop-blur-sm">
+        <a href="#top" class="font-bold text-xl tracking-tighter hover:opacity-80 font-syne z-50">CALL COPILOT</a>
+
+        <div class="hidden lg:flex items-center gap-7 font-medium text-lg font-syne">
+            <a href="#how" class="hover:opacity-70 transition-opacity">How it works</a>
+            <a href="#download" class="hover:opacity-70 transition-opacity">Download</a>
+            <a href="#setup" class="hover:opacity-70 transition-opacity">Setup</a>
+            <a href="#brief" class="hover:opacity-70 transition-opacity">The brief</a>
+            <a href="#usecases" class="hover:opacity-70 transition-opacity">Use cases</a>
+            <a href="#faq" class="hover:opacity-70 transition-opacity">FAQ</a>
+        </div>
+
+        <div class="hidden lg:block">
+            <a href="https://github.com/seddagabriele-creator/call-copilot/releases/download/latest/CallCopilot.zip" class="border-2 border-brand-text px-6 py-2 rounded-full font-bold hover:bg-brand-text hover:text-brand-bg transition-all uppercase text-sm font-syne inline-flex items-center gap-2">
+                <i data-lucide="download" class="w-4 h-4"></i> Download for Mac
+            </a>
+        </div>
+
+        <button id="menu-btn" class="lg:hidden z-50 text-brand-text cursor-pointer" aria-label="Menu">
+            <i data-lucide="menu" class="w-8 h-8"></i>
+        </button>
+    </nav>
+
+    <!-- MOBILE MENU -->
+    <div id="mobile-menu" class="fixed inset-0 bg-brand-bg z-40 flex flex-col items-center justify-center gap-7 text-3xl font-bold hidden opacity-0 transition-opacity duration-300 font-syne">
+        <a href="#how" class="hover:opacity-70" onclick="closeMenu()">How it works</a>
+        <a href="#download" class="hover:opacity-70" onclick="closeMenu()">Download</a>
+        <a href="#setup" class="hover:opacity-70" onclick="closeMenu()">Setup</a>
+        <a href="#brief" class="hover:opacity-70" onclick="closeMenu()">The brief</a>
+        <a href="#usecases" class="hover:opacity-70" onclick="closeMenu()">Use cases</a>
+        <a href="#faq" class="hover:opacity-70" onclick="closeMenu()">FAQ</a>
+    </div>
+
+    <!-- HERO -->
+    <header id="top" class="pt-32 pb-20 px-4 md:px-12 flex flex-col items-center text-center relative w-full overflow-hidden">
+        <div class="relative md:absolute md:top-36 md:right-[10%] rotate-12 animate-bounce-slow mb-8 md:mb-0 z-10 pointer-events-none">
+            <div class="bg-brand-blue text-white font-titan px-6 py-3 rounded-full rounded-br-none shadow-xl text-lg md:text-xl transform rotate-3 border-4 border-brand-bg">
+                Early build!
+            </div>
+        </div>
+
+        <div class="relative z-0 leading-[0.85] w-full max-w-7xl mx-auto">
+            <h1 class="font-titan text-[13vw] md:text-[11vw] w-full break-words select-none tracking-tight m-0 p-0">CALL</h1>
+            <h1 class="font-titan text-[13vw] md:text-[11vw] w-full break-words select-none mt-2 md:mt-0 m-0 p-0">COPILOT</h1>
+        </div>
+
+        <div class="max-w-3xl mx-auto mt-12 md:mt-16 relative z-10 px-4">
+            <p class="font-bold text-2xl md:text-4xl leading-tight font-syne">
+                A silent coach for the calls that matter.
+                <span class="block mt-6 font-inter font-normal text-lg md:text-xl opacity-80 max-w-2xl mx-auto leading-relaxed">
+                    It listens to both sides of your Google Meet or phone call, compares what is being said with a brief you prepared, and shows a small card above your webcam: <strong>the three things to say now</strong>, a ready phrase, a warning. Nothing to click during the call. When all is well, it shows nothing.
+                </span>
+            </p>
+            <div class="flex flex-wrap justify-center gap-4 mt-10">
+                <a href="https://github.com/seddagabriele-creator/call-copilot/releases/download/latest/CallCopilot.zip" class="inline-flex items-center gap-2 bg-brand-text text-brand-bg border-2 border-brand-text px-6 py-3 rounded-full font-bold text-sm hover:scale-105 transition-all uppercase font-syne">
+                    <i data-lucide="download" class="w-4 h-4"></i> Download for Mac
+                </a>
+                <a href="https://github.com/seddagabriele-creator/call-copilot" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 border-2 border-brand-text px-6 py-3 rounded-full font-bold text-sm hover:bg-brand-text hover:text-brand-bg transition-all uppercase font-syne">
+                    <i data-lucide="github" class="w-4 h-4"></i> Source on GitHub
+                </a>
+            </div>
+            <p class="font-inter text-sm opacity-60 mt-6 max-w-xl mx-auto">
+                macOS 14 or newer, Apple Silicon. Transcription runs on your Mac. Coaching runs on your own Claude subscription through Claude Code: no API keys, no extra costs.
+            </p>
+        </div>
+    </header>
+
+    <!-- MARQUEE -->
+    <div class="bg-brand-text text-brand-bg py-6 overflow-hidden transform -rotate-1 my-8 border-y-4 border-brand-bg">
+        <div class="flex whitespace-nowrap animate-marquee font-titan">
+            <span class="text-3xl md:text-5xl mx-8">LISTENS • REMEMBERS • NEVER INTERRUPTS •</span>
+            <span class="text-3xl md:text-5xl mx-8">LISTENS • REMEMBERS • NEVER INTERRUPTS •</span>
+            <span class="text-3xl md:text-5xl mx-8">LISTENS • REMEMBERS • NEVER INTERRUPTS •</span>
+        </div>
+    </div>
+
+    <!-- HOW IT WORKS -->
+    <section id="how" class="py-24 px-6 md:px-12 max-w-7xl mx-auto">
+        <h2 class="font-titan text-5xl md:text-7xl mb-16 border-b-4 border-brand-text inline-block pb-2">HOW IT WORKS.</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-12 mb-20">
+            <div class="border-t-4 border-brand-text pt-6">
+                <span class="bg-brand-text text-brand-bg font-bold px-3 py-1 text-sm inline-block transform -rotate-1 font-syne mb-4">BEFORE</span>
+                <h3 class="font-bold text-3xl font-syne mb-3">The brief</h3>
+                <p class="prose-copy">You tell it about the call in two lines and attach what matters: your CV, the job post, last month's proposal. Claude (Opus) turns that into a brief: points to cover, numbers ready to quote, likely questions with answers, phrases in the language of the call, things not to say. You skim it, fix the blanks, save.</p>
+            </div>
+            <div class="border-t-4 border-brand-text pt-6">
+                <span class="bg-brand-text text-brand-bg font-bold px-3 py-1 text-sm inline-block transform rotate-1 font-syne mb-4">DURING</span>
+                <h3 class="font-bold text-3xl font-syne mb-3">The card</h3>
+                <p class="prose-copy">Your voice comes from the microphone, theirs from the Mac's audio, so it always knows who said what. Both are transcribed on-device. Each time the other side finishes a turn, Claude (Sonnet) gets only the new lines and answers in a couple of seconds, almost always with "nothing". When it has something, a card appears above the webcam for 30 seconds.</p>
+            </div>
+            <div class="border-t-4 border-brand-text/30 pt-6 opacity-70">
+                <span class="bg-brand-blue text-white font-bold px-3 py-1 text-sm inline-block transform -rotate-1 font-syne mb-4">AFTER · coming next</span>
+                <h3 class="font-bold text-3xl font-syne mb-3">The debrief</h3>
+                <p class="prose-copy">What went well, what to fix, next steps, a follow-up draft, and a memory about that person for the next brief. Not built yet; the transcript is already saved, so nothing is lost.</p>
+            </div>
+        </div>
+
+        <!-- Card mock -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+            <div>
+                <h3 class="font-bold text-3xl md:text-4xl font-syne mb-4">What the card looks like</h3>
+                <p class="prose-copy mb-6">Five kinds, one at a time, each with its own color. <strong>Remember</strong> (white): points from the brief that fit the question just asked. <strong>Change topic</strong> (yellow): you have been on the same thing for too long. <strong>Phrase</strong> (purple): a line ready to say. <strong>Watch out</strong> (red): an unanswered question, an objection, something you were not supposed to say. <strong>Ask</strong> (blue): a question from the brief for a natural pause.</p>
+                <p class="prose-copy">The card is hidden from screen sharing: the people on the call never see it.</p>
+            </div>
+            <div class="flex justify-center">
+                <div class="w-full max-w-md rounded-2xl bg-brand-ink/90 text-white p-5 shadow-[10px_10px_0px_0px_rgba(234,76,42,1)] transform rotate-1">
+                    <div class="text-[10px] font-bold tracking-[0.15em] opacity-80 mb-2 font-inter">REMEMBER</div>
+                    <div class="font-inter text-[15px] font-medium leading-snug space-y-1.5">
+                        <div>• +300% revenue in Latin America, 2023–2024</div>
+                        <div>• Team of 12 across 3 countries</div>
+                        <div>• Quota at 125%, churn included</div>
+                    </div>
+                    <div class="font-inter text-[14px] italic opacity-90 mt-3">“I started with zero customers and in 18 months we had the three market leaders.”</div>
+                    <div class="mt-4 pt-3 border-t border-white/10 font-inter text-[11px] opacity-60 space-y-1">
+                        <div><span class="font-semibold">THEM</span>&nbsp; …tell me about your results in that region</div>
+                        <div><span class="font-semibold">ME</span>&nbsp; …sure, so when I took over the region</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- DOWNLOAD -->
+    <section id="download" class="py-24 px-6 md:px-12 max-w-7xl mx-auto">
+        <h2 class="font-titan text-5xl md:text-7xl mb-6 border-b-4 border-brand-text inline-block pb-2">DOWNLOAD.</h2>
+        <p class="prose-copy max-w-3xl mb-12">Every change is built automatically on GitHub and published as a zip. The app is not signed with an Apple certificate (that costs 99 $ a year and this is a tool for friends), so macOS makes you confirm the first time, and asks for permissions again after each new build.</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl">
+            <div class="bg-brand-text text-brand-bg p-8 rounded-[2rem] transform -rotate-1 shadow-xl">
+                <div class="step-num mb-3">1</div>
+                <h3 class="font-bold text-2xl font-syne mb-2">Get the zip</h3>
+                <p class="font-inter text-lg leading-relaxed mb-5">Download <strong>CallCopilot.zip</strong>, unzip it, drag <strong>CallCopilot.app</strong> into Applications.</p>
+                <a href="https://github.com/seddagabriele-creator/call-copilot/releases/download/latest/CallCopilot.zip" class="inline-flex items-center gap-2 bg-brand-bg text-brand-text px-5 py-3 rounded-full font-bold text-sm hover:scale-105 transition-all font-syne uppercase">
+                    <i data-lucide="download" class="w-4 h-4"></i> CallCopilot.zip
+                </a>
+            </div>
+            <div class="border-4 border-brand-text p-8 rounded-[2rem] transform rotate-1">
+                <div class="step-num mb-3">2</div>
+                <h3 class="font-bold text-2xl font-syne mb-2">Open it the right way</h3>
+                <p class="font-inter text-lg leading-relaxed">Do not double-click the first time. <strong>Right-click → Open</strong>, then <strong>Open</strong> again in the dialog. A double-click shows “Apple could not verify…” with no way through. From then on it opens normally.</p>
+                <p class="font-inter text-sm opacity-70 mt-3">Stuck anyway? In Terminal: <code>xattr -dr com.apple.quarantine /Applications/CallCopilot.app</code></p>
+            </div>
+            <div class="border-4 border-brand-text p-8 rounded-[2rem] transform rotate-1">
+                <div class="step-num mb-3">3</div>
+                <h3 class="font-bold text-2xl font-syne mb-2">Find it in the menu bar</h3>
+                <p class="font-inter text-lg leading-relaxed">There is no Dock icon and no window. Look for the <strong>waveform icon</strong> at the top right of the screen: everything lives in that menu. Status, <em>Start listening</em>, <em>Prepare brief…</em>, <em>Language</em>, <em>Quit</em>.</p>
+            </div>
+            <div class="bg-brand-blue text-white p-8 rounded-[2rem] transform -rotate-1 shadow-xl">
+                <div class="step-num mb-3">4</div>
+                <h3 class="font-bold text-2xl font-syne mb-2">Then do the setup once</h3>
+                <p class="font-inter text-lg leading-relaxed">Three macOS permissions, the dictation models, and Claude Code. Ten minutes, below. After that it is: brief, Start listening, talk.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SETUP -->
+    <section id="setup" class="py-24 px-6 md:px-12 max-w-7xl mx-auto">
+        <h2 class="font-titan text-5xl md:text-7xl mb-6 border-b-4 border-brand-text inline-block pb-2">SETUP.</h2>
+        <p class="prose-copy max-w-3xl mb-14">Once, on a Mac with Apple Silicon and macOS 14 or newer. You need a Claude subscription (Pro or Max) for the coaching part; the transcription needs nothing.</p>
+
+        <div class="space-y-14 max-w-4xl">
+
+            <div class="flex gap-6">
+                <div class="step-num shrink-0 w-12">A</div>
+                <div>
+                    <h3 class="font-bold text-3xl font-syne mb-3">Permissions</h3>
+                    <p class="prose-copy mb-3">Click the menu bar icon → <strong>Start listening</strong>. macOS asks for:</p>
+                    <ul class="prose-copy list-disc pl-6 space-y-2">
+                        <li><strong>Microphone</strong>: your voice.</li>
+                        <li><strong>Speech Recognition</strong>: transcription, which runs on the Mac (no audio leaves it).</li>
+                        <li><strong>Screen Recording</strong>: this is how macOS lets an app hear the <em>system audio</em>, meaning the other people on the call. Enable Call Copilot in System Settings → Privacy &amp; Security → Screen Recording, then <strong>Quit and reopen the app</strong>: that permission only applies after a relaunch.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="flex gap-6">
+                <div class="step-num shrink-0 w-12">B</div>
+                <div>
+                    <h3 class="font-bold text-3xl font-syne mb-3">Dictation models</h3>
+                    <p class="prose-copy">Transcription uses the on-device models of macOS Dictation, which you download once: <strong>System Settings → Keyboard → Dictation</strong>, turn it on, then under <strong>Languages → Edit</strong> add <strong>Italian, English</strong> and <strong>Spanish</strong>, the three languages the app offers. If a model is missing, the app says so in its menu (“Model English not downloaded…”).</p>
+                </div>
+            </div>
+
+            <div class="flex gap-6">
+                <div class="step-num shrink-0 w-12">C</div>
+                <div>
+                    <h3 class="font-bold text-3xl font-syne mb-3">Claude Code</h3>
+                    <p class="prose-copy mb-4">Claude Code is Anthropic's command-line tool. The app runs it in the background with your subscription login, so the brief and the coaching cost nothing beyond what you already pay. Open <strong>Terminal</strong> (Applications → Utilities) and paste these, one at a time:</p>
+
+                    <div class="space-y-3">
+                        <div class="cmd"><button class="copy-btn absolute top-2 right-2 text-xs font-syne font-bold uppercase border border-brand-text/40 rounded-full px-3 py-1 hover:bg-brand-text hover:text-brand-bg transition-all" data-copy="curl -fsSL https://claude.ai/install.sh | bash">Copy</button>curl -fsSL https://claude.ai/install.sh | bash</div>
+                        <div class="cmd"><button class="copy-btn absolute top-2 right-2 text-xs font-syne font-bold uppercase border border-brand-text/40 rounded-full px-3 py-1 hover:bg-brand-text hover:text-brand-bg transition-all" data-copy="echo 'export PATH=&quot;$HOME/.local/bin:$PATH&quot;' >> ~/.zshrc &amp;&amp; source ~/.zshrc">Copy</button>echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc &amp;&amp; source ~/.zshrc</div>
+                        <div class="cmd"><button class="copy-btn absolute top-2 right-2 text-xs font-syne font-bold uppercase border border-brand-text/40 rounded-full px-3 py-1 hover:bg-brand-text hover:text-brand-bg transition-all" data-copy="claude">Copy</button>claude</div>
+                    </div>
+
+                    <ol class="prose-copy list-decimal pl-6 space-y-2 mt-5">
+                        <li>The first command installs it (a few minutes). The second teaches Terminal where it is.</li>
+                        <li><code>claude</code> starts it: pick a theme, then at the login step choose the option with your <strong>subscription</strong> (“Claude account with subscription”). A browser page opens, you confirm, you come back.</li>
+                        <li>Type <code>/exit</code>. You never need to open Terminal again: the app finds Claude Code by itself.</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="flex gap-6">
+                <div class="step-num shrink-0 w-12">D</div>
+                <div>
+                    <h3 class="font-bold text-3xl font-syne mb-3">First test</h3>
+                    <p class="prose-copy">Play a YouTube video of someone talking, click <strong>Start listening</strong>, say a few words yourself. Above the webcam you should see two small lines: <strong>THEM</strong> (the video) and <strong>ME</strong> (you), updating as people speak. Headphones are optional: the app uses macOS echo cancellation, so with speakers the ME line should still stay clean. If it picks up the other voice, use headphones. You can hide those two lines later with <em>Transcript in overlay</em> in the menu.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- THE BRIEF -->
+    <section id="brief" class="py-24 px-6 md:px-12 max-w-7xl mx-auto">
+        <h2 class="font-titan text-5xl md:text-7xl mb-6 border-b-4 border-brand-text inline-block pb-2">THE BRIEF.</h2>
+        <p class="prose-copy max-w-3xl mb-4">During the call the coach has two seconds and <strong>does not invent</strong>: it picks from the brief. So the brief is where the quality comes from. The long, detailed document is for the machine; your part is two lines and a few answers.</p>
+        <p class="prose-copy max-w-3xl mb-14">A good brief has: points to cover with an id each (the coach tracks which ones you have said), every number from your CV or your deck ready to quote, likely questions with answers, three to five short stories, phrases written in <strong>the language of the call</strong>, and the things you must not say.</p>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+            <div class="border-4 border-brand-text p-8 rounded-[2rem]">
+                <span class="bg-brand-text text-brand-bg font-bold px-3 py-1 text-sm inline-block transform -rotate-1 font-syne mb-4">WAY 1 · IN THE APP</span>
+                <h3 class="font-bold text-2xl font-syne mb-3">Prepare brief…</h3>
+                <ol class="prose-copy list-decimal pl-6 space-y-2">
+                    <li>Menu bar icon → <strong>Prepare brief…</strong></li>
+                    <li>Pick the type (job interview, sales call, internal meeting) and the <strong>language of the call</strong>.</li>
+                    <li>Tell the story in the box: who you are talking to, what you want out of it, what you already know. Numbers are gold.</li>
+                    <li><strong>Attach files</strong>: CV, cover letter, job post, proposal, notes. PDF, Word and text work.</li>
+                    <li><strong>Prepare the brief with Claude</strong>. Opus takes about a minute. Read it, fix anything in square brackets, <strong>Save</strong>.</li>
+                </ol>
+                <p class="font-inter text-sm opacity-70 mt-4">If Claude answers with questions instead of a brief, add the answers to your story and run it again.</p>
+            </div>
+
+            <div class="border-4 border-brand-text p-8 rounded-[2rem]">
+                <span class="bg-brand-blue text-white font-bold px-3 py-1 text-sm inline-block transform rotate-1 font-syne mb-4">WAY 2 · IN YOUR AI CHAT</span>
+                <h3 class="font-bold text-2xl font-syne mb-3">Dictate it where you already talk</h3>
+                <p class="prose-copy mb-3">Prefer talking to Claude, ChatGPT or Gemini in their own app, with voice? Start a new chat with the prompt below, attach your documents, dictate your input, answer its questions. Then copy its answer into the app: <strong>Prepare brief…</strong> → paste into the “Brief (editable)” box → <strong>Save</strong>. No need to press “Prepare with Claude”.</p>
+                <p class="prose-copy mb-4">Tip: tell the chat <em>“ask me about every blank before writing”</em> and you get a brief with no holes.</p>
+                <details class="group">
+                    <summary class="inline-flex items-center gap-2 border-2 border-brand-text px-5 py-2 rounded-full font-bold text-sm uppercase font-syne hover:bg-brand-text hover:text-brand-bg transition-all">
+                        Show the prompt <i data-lucide="chevron-down" class="w-4 h-4 chev transition-transform"></i>
+                    </summary>
+                    <div class="mt-4 relative">
+                        <button class="copy-btn absolute top-3 right-3 text-xs font-syne font-bold uppercase border border-brand-text/40 rounded-full px-3 py-1 hover:bg-brand-text hover:text-brand-bg transition-all bg-brand-bg" data-copy-target="brief-prompt">Copy prompt</button>
+<pre id="brief-prompt" class="cmd !whitespace-pre-wrap text-[13px] leading-relaxed pt-12">You are my preparer for important calls. I use "Call Copilot", an app on my Mac that transcribes both sides of a call (Google Meet, phone) on-device and compares them with a BRIEF prepared beforehand. When the other side asks a question that touches the brief, or when I forget something, the app shows a card above my webcam: up to three short points and one ready phrase. The brief is the heart of it: the model that listens to the call does not invent, it picks from the brief.
+
+Your job in this chat: write the briefs. I tell you about the call (often by voice, so expect it to be messy) and attach documents; you produce the brief in the format below, which I paste into the app as is.
+
+## Output format
+Markdown only, no introduction and no closing comments. First line is the title: `# Brief: &lt;role&gt; at &lt;company&gt;`. Then all of these sections, in this order:
+
+## Context
+- Company: what it does, size, recent numbers, news, stated culture.
+- Role: title, what they really want (read between the lines of the job post), who it reports to.
+- Interviewer: name, role, what they care about.
+- Stage of the process and expected length.
+
+## Goal
+Get to the next round. What the interviewer must remember about me, in one line.
+
+## My profile for this role
+- 60-second introduction, already written the way I would say it out loud.
+- Three strengths, each with concrete proof (a number, a project, a result).
+- Weak spots or gaps in the CV, and how I turn them.
+
+## Points to cover
+Table with columns: id | priority | point | when it fits. Ids are progressive (p1, p2, …). At most three high-priority points.
+
+## Numbers and results to quote
+Table with columns: id | number / result | context (where, when, how). Ids continue the numbering. Every number from the CV and from my input, ready to say.
+
+## Ready stories (situation → action → result)
+Three to five, 40 words max each, each with the title I use to recall it and the questions it covers.
+
+## Likely questions → answer
+Table: question | answer (first person, 30 words max).
+
+## Questions I ask
+Four or five, ordered: the first two are the ones I would ask anyway.
+
+## Things not to say
+Criticism of my current employer, salary before they ask, confidential details, deadlines I cannot keep, plus whatever is specific to this interview.
+
+## Timing
+If I have been talking for more than 90 seconds on one answer, I wrap up. Topics I tend to go on about.
+
+## Writing rules
+1. Write in my voice: phrases, answers, introduction and stories in first person, spoken, the way I would really say them at a table. No brochure language, no "I'm excited to".
+2. Concrete beats complete: one proof with a number is worth three adjectives. If a number is missing, ask me or leave `[number]` clearly visible.
+3. Honest priorities: if everything is "high", nothing is.
+4. Read between the lines: what they really want beyond the job post, what the interviewer fears. One line in the context, no storytelling.
+5. The whole brief must fit in two screens: during the call it is a reference, not an encyclopedia. Cut anything that would not change a sentence I say.
+6. Language: section titles in English; phrases, answers, introduction and stories in the language the call will be held in (I tell you; if I don't, ask).
+7. If a critical piece is missing (role, company, language), ask me at most three sharp questions before writing. Otherwise write, and at the end, in two lines, tell me what you assumed.
+
+For a sales call, replace "My profile" and "Ready stories" with: what I sell in one spoken line, price and room to negotiate, qualification questions, likely objections → replies, opening pitch and two closing phrases, things not to concede, signals to catch. For an internal meeting: decisions to get (options on the table, my position, who can block), things I must communicate with the sentence I open them with, sensitive topics and how to handle them, what each person should take away, minutes per item.
+
+## Now
+First brief: a job interview. Use the CV and cover letters attached for profile, numbers and stories. If I have not told you the role and the company yet, ask; if I have, go.</pre>
+                    </div>
+                </details>
+            </div>
+        </div>
+
+        <div class="mt-14 max-w-4xl">
+            <h3 class="font-bold text-3xl font-syne mb-3">During the call</h3>
+            <ul class="prose-copy list-disc pl-6 space-y-2">
+                <li><strong>Start listening</strong> with a brief saved: the coach starts too. The menu shows the current brief, the language, and what Claude is doing (“Claude: ready (2.4 s)” is the time of the last answer).</li>
+                <li>The <strong>language is fixed for the whole call</strong>, taken from the brief. “Automatic” in the Language menu detects it in the first seconds, per voice, and re-detects when a voice becomes uncertain; it costs 10–15 seconds of garbage at each switch, so leave it off unless the call really changes language.</li>
+                <li>Cards appear and fade by themselves. Say what you want; the next turn gives the coach fresh context.</li>
+                <li><strong>Stop listening</strong> when you hang up. Transcripts are in <code>~/CallCopilot/transcripts</code>, the log in <code>~/CallCopilot/logs/app.log</code>, briefs in <code>~/CallCopilot/briefs</code>. Delete whatever you want: they are plain text files.</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- USE CASES -->
+    <section id="usecases" class="py-24 px-6 md:px-12 max-w-7xl mx-auto">
+        <h2 class="font-titan text-5xl md:text-7xl mb-16 border-b-4 border-brand-text inline-block pb-2">USE CASES.</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+            <div class="border-t-4 border-brand-text pt-6">
+                <h3 class="font-bold text-3xl font-syne mb-3">Job interviews</h3>
+                <p class="prose-copy mb-3"><strong>In the brief:</strong> CV, cover letter, job post, what you know about the interviewer, the three things they must remember about you, your numbers, your weak spots and how you turn them.</p>
+                <p class="prose-copy"><strong>On the card:</strong> when the recruiter asks “tell me about a result you are proud of”, the two or three points that answer it, with the numbers, and a line to open with. A yellow card if you have been on your old job for three minutes. A blue one when they ask “any questions for us?”.</p>
+            </div>
+            <div class="border-t-4 border-brand-text pt-6">
+                <h3 class="font-bold text-3xl font-syne mb-3">Sales calls</h3>
+                <p class="prose-copy mb-3"><strong>In the brief:</strong> the customer, the contact and their power to decide, the one goal of the call, the next step you want before saying goodbye, price and room to move, objections with replies, things you cannot concede.</p>
+                <p class="prose-copy"><strong>On the card:</strong> the objection they just raised with your reply; “they asked the price twice: answer”; the qualification question you have not asked yet; a closing phrase when the moment comes.</p>
+            </div>
+            <div class="border-t-4 border-brand-text pt-6">
+                <h3 class="font-bold text-3xl font-syne mb-3">Team meetings</h3>
+                <p class="prose-copy mb-3"><strong>In the brief:</strong> the decisions you need, the options on the table and your position, who can block, the sensitive topics and how you want to handle them, minutes per item.</p>
+                <p class="prose-copy"><strong>On the card:</strong> the decision still open with twenty minutes left; the sentence you prepared for the difficult point; a warning when someone commits you to a date you did not agree to. Know that the other side is one audio stream: the app hears “them”, not who among them.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- PRIVACY & LIMITS -->
+    <section class="py-24 px-6 md:px-12 max-w-7xl mx-auto">
+        <div class="bg-brand-text text-brand-bg p-10 md:p-14 rounded-[2rem] transform -rotate-1 shadow-xl">
+            <h2 class="font-titan text-4xl md:text-6xl mb-8">PRIVACY &amp; LIMITS.</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10 font-inter text-lg leading-relaxed">
+                <div class="space-y-3">
+                    <p><strong>Audio is never written to disk.</strong> Transcription happens on the Mac with Apple's models; no audio leaves the machine.</p>
+                    <p><strong>Only text goes to Claude</strong>, through your own account, as if you were typing it in Claude Code. No other service is involved.</p>
+                    <p><strong>Tell the people on the call</strong> that you use an assistant with transcription. It is fair, and in Europe it is the law.</p>
+                </div>
+                <div class="space-y-3 opacity-90">
+                    <p><strong>The other side is one stream.</strong> With several people on the call, the app hears “them”, not who among them.</p>
+                    <p><strong>One language per voice per call.</strong> A sentence that mixes languages, or English words inside an Italian answer, come out mangled. Full switches are handled by the optional Automatic mode, with a delay.</p>
+                    <p><strong>It is an early build.</strong> Things will break. The log says why, and the author is one email away.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="py-24 px-6 md:px-12 max-w-5xl mx-auto">
+        <h2 class="font-titan text-5xl md:text-7xl mb-12 border-b-4 border-brand-text inline-block pb-2">FAQ.</h2>
+
+        <div class="space-y-4">
+            <details class="border-b-2 border-brand-text/30 pb-4">
+                <summary class="flex justify-between items-center font-bold text-xl md:text-2xl font-syne py-2">“CallCopilot can't be opened because Apple cannot check it for malicious software.” <i data-lucide="chevron-down" class="w-6 h-6 chev transition-transform shrink-0"></i></summary>
+                <p class="prose-copy mt-2">You double-clicked. Close that dialog, right-click the app → <strong>Open</strong> → <strong>Open</strong>. If the dialog still has no Open button, run in Terminal: <code>xattr -dr com.apple.quarantine /Applications/CallCopilot.app</code>, then double-click.</p>
+            </details>
+            <details class="border-b-2 border-brand-text/30 pb-4">
+                <summary class="flex justify-between items-center font-bold text-xl md:text-2xl font-syne py-2">The menu says “Model Italiano not downloaded”. <i data-lucide="chevron-down" class="w-6 h-6 chev transition-transform shrink-0"></i></summary>
+                <p class="prose-copy mt-2">System Settings → Keyboard → Dictation → Languages → Edit → add the language. macOS downloads the model in the background; then <strong>Retry</strong> in the app's menu.</p>
+            </details>
+            <details class="border-b-2 border-brand-text/30 pb-4">
+                <summary class="flex justify-between items-center font-bold text-xl md:text-2xl font-syne py-2">“Claude Code not found.” <i data-lucide="chevron-down" class="w-6 h-6 chev transition-transform shrink-0"></i></summary>
+                <p class="prose-copy mt-2">Do step C of the setup. The app looks in <code>~/.local/bin</code>, <code>/opt/homebrew/bin</code> and <code>/usr/local/bin</code>, and asks your login shell as a last resort. If you installed it with npm under a Node version manager, the native installer above is the easy fix.</p>
+            </details>
+            <details class="border-b-2 border-brand-text/30 pb-4">
+                <summary class="flex justify-between items-center font-bold text-xl md:text-2xl font-syne py-2">Why does it ask for the permissions again? <i data-lucide="chevron-down" class="w-6 h-6 chev transition-transform shrink-0"></i></summary>
+                <p class="prose-copy mt-2">Each build is signed ad hoc, so for macOS every new build is a new app. Screen Recording in particular may show a stale entry: remove it with the “–” button and enable the new one, then relaunch.</p>
+            </details>
+            <details class="border-b-2 border-brand-text/30 pb-4">
+                <summary class="flex justify-between items-center font-bold text-xl md:text-2xl font-syne py-2">Does it work with Zoom, Teams, WhatsApp, the phone? <i data-lucide="chevron-down" class="w-6 h-6 chev transition-transform shrink-0"></i></summary>
+                <p class="prose-copy mt-2">With anything whose audio plays through the Mac: the app listens to the microphone and to the system audio, not to Meet specifically. A phone call works if it goes through the Mac (Continuity, WhatsApp desktop, FaceTime).</p>
+            </details>
+            <details class="border-b-2 border-brand-text/30 pb-4">
+                <summary class="flex justify-between items-center font-bold text-xl md:text-2xl font-syne py-2">Intel Mac? Windows? <i data-lucide="chevron-down" class="w-6 h-6 chev transition-transform shrink-0"></i></summary>
+                <p class="prose-copy mt-2">No. Apple Silicon and macOS 14 or newer only: the build is arm64 and the transcription uses Apple's frameworks.</p>
+            </details>
+            <details class="border-b-2 border-brand-text/30 pb-4">
+                <summary class="flex justify-between items-center font-bold text-xl md:text-2xl font-syne py-2">What does it cost me? <i data-lucide="chevron-down" class="w-6 h-6 chev transition-transform shrink-0"></i></summary>
+                <p class="prose-copy mt-2">Nothing beyond your Claude subscription. An hour of call is about eighty small requests to Sonnet, less than an hour of coding with Claude Code. The brief is one request to Opus.</p>
+            </details>
+            <details class="border-b-2 border-brand-text/30 pb-4">
+                <summary class="flex justify-between items-center font-bold text-xl md:text-2xl font-syne py-2">Can I use ChatGPT or Gemini instead of Claude? <i data-lucide="chevron-down" class="w-6 h-6 chev transition-transform shrink-0"></i></summary>
+                <p class="prose-copy mt-2">Not yet. It is feasible, because their command-line tools also log in with your account, but it is not built. The brief, though, you can already write in any chat (see <a href="#brief" class="underline decoration-2 underline-offset-4">The brief</a>).</p>
+            </details>
+            <details class="border-b-2 border-brand-text/30 pb-4">
+                <summary class="flex justify-between items-center font-bold text-xl md:text-2xl font-syne py-2">Something else broke. <i data-lucide="chevron-down" class="w-6 h-6 chev transition-transform shrink-0"></i></summary>
+                <p class="prose-copy mt-2">Menu bar icon → <strong>Open data folder</strong> → <code>logs/app.log</code>. The last lines say what happened; send them along with what you were doing.</p>
+            </details>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="py-24 px-6 md:px-12 bg-brand-text text-brand-bg">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-end gap-12 text-center md:text-left">
+            <div>
+                <h2 class="font-titan text-6xl md:text-8xl mb-8 leading-none m-0">BUILT IN<br>CAGLIARI.</h2>
+                <div class="space-y-5 text-xl md:text-2xl flex flex-col items-center md:items-start font-syne">
+                    <a href="https://github.com/seddagabriele-creator/call-copilot" target="_blank" rel="noopener noreferrer" class="flex items-center gap-4 hover:underline decoration-4 underline-offset-4 text-brand-bg">
+                        <i data-lucide="github" class="w-7 h-7"></i> Source and releases on GitHub
+                    </a>
+                    <a href="https://gabrielesedda.com" target="_blank" rel="noopener noreferrer" class="flex items-center gap-4 hover:underline decoration-4 underline-offset-4 text-brand-bg">
+                        <i data-lucide="user" class="w-7 h-7"></i> gabrielesedda.com
+                    </a>
+                    <a href="mailto:seddagabriele@gmail.com" class="flex items-center gap-4 hover:underline decoration-4 underline-offset-4 text-brand-bg">
+                        <i data-lucide="mail" class="w-7 h-7"></i> seddagabriele@gmail.com
+                    </a>
+                </div>
+            </div>
+            <div class="flex flex-col items-center md:items-end gap-6 w-full md:w-auto">
+                <a href="https://github.com/seddagabriele-creator/call-copilot/releases/download/latest/CallCopilot.zip" class="bg-brand-bg text-brand-text font-bold px-10 py-5 rounded-full text-xl md:text-2xl hover:scale-105 transition-transform flex items-center gap-3 shadow-lg font-syne">
+                    <i data-lucide="download" class="w-6 h-6"></i> Download for Mac
+                </a>
+                <p class="font-inter opacity-80 max-w-xs text-center md:text-right text-lg">
+                    Made by Gabriele Sedda, written with Claude.<br>Free, for friends. No tracking on this page.
+                </p>
+            </div>
+        </div>
+        <div class="mt-20 pt-8 border-t border-brand-bg/30 flex flex-col md:flex-row justify-between items-center gap-4 font-inter text-sm opacity-60">
+            <p>© 2026 Gabriele Sedda.</p>
+            <p>Not a recording tool. Tell people you use it.</p>
+        </div>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+
+        const menuBtn = document.getElementById('menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        function closeMenu() {
+            mobileMenu.classList.add('opacity-0');
+            setTimeout(() => mobileMenu.classList.add('hidden'), 300);
+            menuBtn.innerHTML = '<i data-lucide="menu" class="w-8 h-8"></i>';
+            lucide.createIcons();
+        }
+
+        menuBtn.addEventListener('click', () => {
+            if (mobileMenu.classList.contains('hidden')) {
+                mobileMenu.classList.remove('hidden');
+                setTimeout(() => mobileMenu.classList.remove('opacity-0'), 10);
+                menuBtn.innerHTML = '<i data-lucide="x" class="w-8 h-8"></i>';
+                lucide.createIcons();
+            } else {
+                closeMenu();
+            }
+        });
+
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            navbar.classList.toggle('shadow-sm', window.scrollY > 50);
+        });
+
+        document.querySelectorAll('.copy-btn').forEach((button) => {
+            button.addEventListener('click', async () => {
+                const targetId = button.dataset.copyTarget;
+                const text = targetId ? document.getElementById(targetId).innerText : button.dataset.copy;
+                try {
+                    await navigator.clipboard.writeText(text);
+                    const label = button.textContent;
+                    button.textContent = 'Copied';
+                    setTimeout(() => { button.textContent = label; }, 1500);
+                } catch (error) {
+                    button.textContent = 'Select and copy';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
