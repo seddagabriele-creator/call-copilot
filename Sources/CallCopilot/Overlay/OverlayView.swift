@@ -50,6 +50,9 @@ struct OverlayView: View {
 struct CardView: View {
     let card: Card
 
+    /// Righe improvvisate (segnate "~" dal modello): tonde, corsive, color pesca.
+    private let improvisedColor = Color(red: 1.0, green: 0.82, blue: 0.6)
+
     private var color: Color {
         switch card.kind {
         case .ricorda: return .white
@@ -66,20 +69,26 @@ struct CardView: View {
                 .font(.system(size: 10, weight: .bold))
                 .tracking(1)
                 .foregroundColor(color.opacity(0.8))
-            ForEach(Array(card.points.enumerated()), id: \.offset) { _, point in
+            ForEach(Array(card.points.enumerated()), id: \.offset) { _, line in
                 HStack(alignment: .top, spacing: 6) {
-                    Text("•")
-                    Text(point)
+                    Text(line.improvised ? "~" : "•")
+                    Text(line.text)
                 }
-                .font(.system(size: 14, weight: .medium))
-                .foregroundColor(color)
+                .font(font(for: line))
+                .foregroundColor(line.improvised ? improvisedColor : color)
             }
             if let phrase = card.phrase {
-                Text("“\(phrase)”")
-                    .font(.system(size: 14, weight: .regular).italic())
-                    .foregroundColor(color.opacity(0.9))
+                Text("“\(phrase.text)”")
+                    .font(.system(size: 14, weight: .regular, design: phrase.improvised ? .rounded : .default).italic())
+                    .foregroundColor((phrase.improvised ? improvisedColor : color).opacity(0.9))
             }
         }
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func font(for line: Card.Line) -> Font {
+        line.improvised
+            ? Font.system(size: 14, weight: .medium, design: .rounded).italic()
+            : Font.system(size: 14, weight: .medium)
     }
 }

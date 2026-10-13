@@ -7,9 +7,35 @@ struct Card: Equatable {
         case ricorda, cambia, frase, attenzione, chiedi
     }
 
+    /// Una riga della scheda. Se il modello la segna con "~" all'inizio, non viene dal
+    /// brief: sta improvvisando, e la riga si vede in un altro stile.
+    struct Line: Equatable {
+        let text: String
+        let improvised: Bool
+
+        init(text: String, improvised: Bool) {
+            self.text = text
+            self.improvised = improvised
+        }
+
+        /// Dal testo del modello: toglie il segno "~", pulisce, tronca a `maxWords`.
+        init(raw: String, maxWords: Int) {
+            var text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            var improvised = false
+            while text.hasPrefix("~") {
+                improvised = true
+                text = String(text.dropFirst()).trimmingCharacters(in: .whitespaces)
+            }
+            self.init(text: clipWords(text, to: maxWords), improvised: improvised)
+        }
+
+        /// Con il segno, per il log e per dire al modello cosa c'è a schermo.
+        var marked: String { improvised ? "~ \(text)" : text }
+    }
+
     let kind: Kind
-    let points: [String]
-    let phrase: String?
+    let points: [Line]
+    let phrase: Line?
     let reason: String
     let done: [String]
 
@@ -33,8 +59,8 @@ struct Card: Equatable {
         }
     }
 
-    var text: String { (points + [phrase ?? ""]).joined(separator: " | ") }
-    var isEmpty: Bool { points.isEmpty && (phrase ?? "").isEmpty }
+    var text: String { (points.map(\.marked) + [phrase?.marked ?? ""]).joined(separator: " | ") }
+    var isEmpty: Bool { points.isEmpty && (phrase?.text.isEmpty ?? true) }
 }
 
 /// Risposta del modello: una scheda, niente (`none`) o "togli la scheda" (`clear`).
@@ -57,16 +83,16 @@ enum CoachReply {
         default:
             guard let kind = Card.Kind(rawValue: type == "manca" ? "ricorda" : type) else { return nil }
             var points = (object["points"] as? [String] ?? [])
-                .map { clip($0, words: Config.maxPointWords) }
-                .filter { !$0.isEmpty }
+                .map { Card.Line(raw: $0, maxWords: Config.maxPointWords) }
+                .filter { !$0.text.isEmpty }
             if points.count > Config.maxCardPoints {
                 points = Array(points.prefix(Config.maxCardPoints))
             }
-            var phrase = (object["phrase"] as? String).map { clip($0, words: Config.maxPhraseWords) }
-            if phrase?.isEmpty == true { phrase = nil }
+            var phrase = (object["phrase"] as? String).map { Card.Line(raw: $0, maxWords: Config.maxPhraseWords) }
+            if phrase?.text.isEmpty == true { phrase = nil }
             // Formato vecchio: un solo testo.
             if points.isEmpty, phrase == nil, let text = object["text"] as? String {
-                points = [clip(text, words: Config.maxPointWords)]
+                points = [Card.Line(raw: text, maxWords: Config.maxPointWords)].filter { !$0.text.isEmpty }
             }
             let card = Card(kind: kind, points: points, phrase: phrase, reason: reason, done: done)
             return card.isEmpty ? .none(reason: reason, done: done) : .card(card)
@@ -77,11 +103,11 @@ enum CoachReply {
         guard let start = raw.firstIndex(of: "{"), let end = raw.lastIndex(of: "}"), start < end else { return nil }
         return String(raw[start...end]).data(using: .utf8)
     }
+}
 
-    private static func clip(_ text: String, words: Int) -> String {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        let parts = trimmed.split { $0.isWhitespace }
-        guard parts.count > words else { return trimmed }
-        return parts.prefix(words).joined(separator: " ") + "…"
-    }
+private func clipWords(_ text: String, to words: Int) -> String {
+    let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    let parts = trimmed.split { $0.isWhitespace }
+    guard parts.count > words else { return trimmed }
+    return parts.prefix(words).joined(separator: " ") + "…"
 }
