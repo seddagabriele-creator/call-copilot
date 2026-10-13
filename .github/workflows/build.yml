@@ -14,6 +14,11 @@ on:
 permissions:
   contents: write
 
+# Una build alla volta: due run insieme si contendono il tag e la release.
+concurrency:
+  group: build
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: macos-14
@@ -47,7 +52,9 @@ jobs:
         # aggiorna al posto di cancellarla e ricrearla (la cancellazione non è
         # immediata e la creazione subito dopo falliva con "tag already exists").
         run: |
-          git push --force origin "HEAD:refs/tags/latest"
+          # Il tag si sposta via API: niente conflitti tra run che si accavallano.
+          gh api -X PATCH "repos/${GITHUB_REPOSITORY}/git/refs/tags/latest" -f sha="$GITHUB_SHA" -F force=true >/dev/null \
+            || gh api -X POST "repos/${GITHUB_REPOSITORY}/git/refs" -f ref="refs/tags/latest" -f sha="$GITHUB_SHA" >/dev/null
           TITLE="Ultima build (${GITHUB_SHA::7})"
           NOTES="Build automatica dal commit ${GITHUB_SHA}. Scarica CallCopilot.zip, estrai, e la prima volta apri l'app con tasto destro → Apri."
           if gh release view latest >/dev/null 2>&1; then
