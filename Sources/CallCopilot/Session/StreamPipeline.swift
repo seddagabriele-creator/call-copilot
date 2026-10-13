@@ -56,6 +56,20 @@ final class StreamPipeline {
                 }
             }
         }
+        if let mic = source as? MicCapture {
+            // Dispositivo cambiato: il formato dell'audio può essere diverso, la
+            // richiesta in corso si chiude e se ne apre una nuova con il formato nuovo.
+            mic.onRestart = { [weak self] in
+                guard let self else { return }
+                self.queue.async {
+                    if self.detector.hasOpenTurn {
+                        self.detector.finishTurn() // → onUtterance → restart
+                    } else {
+                        self.transcriber?.restart()
+                    }
+                }
+            }
+        }
         detector.onPartial = { [weak self] text in
             guard let self else { return }
             self.onPartial?(self.speaker, text)

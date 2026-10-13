@@ -49,6 +49,8 @@ enum Config {
     static let recognitionErrorWindowSeconds: TimeInterval = 30
 
     // Audio di sistema
+    /// Microfono senza buffer per più di tanto = motore morto: si riavvia.
+    static let micWatchdogSeconds: TimeInterval = 10
     static let systemAudioSampleRate = 48_000
     static let systemAudioChannels = 1
 
