@@ -83,6 +83,9 @@ final class ListeningSession {
                 pipeline.onLanguageScores = { [weak self] speaker, scores in
                     self?.decisions.async { self?.handleScores(speaker: speaker, scores: scores) }
                 }
+                pipeline.onFailure = { [weak self] speaker, message in
+                    self?.onWarning?("Trascrizione \(speaker.label) ferma: \(message). Ferma e riavvia l'ascolto.")
+                }
             }
             self.store = store
             languages = [:]

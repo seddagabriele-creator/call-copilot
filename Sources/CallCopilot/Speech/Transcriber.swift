@@ -8,6 +8,8 @@ final class Transcriber {
     var onUpdate: ((_ text: String, _ isFinal: Bool) -> Void)?
     /// Confidenza media (0-1) di ogni richiesta chiusa, quando il riconoscitore la fornisce.
     var onConfidence: ((Double) -> Void)?
+    /// Il riconoscimento si è fermato da solo (troppi errori ravvicinati): da dire all'utente.
+    var onFailure: ((String) -> Void)?
 
     private let recognizer: SFSpeechRecognizer
     private let queue: DispatchQueue
@@ -20,6 +22,7 @@ final class Transcriber {
     private var running = false
     private var requestStart = Date()
     private var consecutiveErrors = 0
+    private var lastErrorAt = Date.distantPast
 
     var secondsSinceRequestStart: TimeInterval { Date().timeIntervalSince(requestStart) }
 
@@ -135,10 +138,15 @@ final class Transcriber {
     private func handle(error: Error) {
         cancelRequest()
         guard running else { return }
+        if Date().timeIntervalSince(lastErrorAt) > Config.recognitionErrorWindowSeconds {
+            consecutiveErrors = 0
+        }
+        lastErrorAt = Date()
         consecutiveErrors += 1
         if consecutiveErrors >= Config.maxConsecutiveRecognitionErrors {
             running = false
             Log.error("Riconoscimento fermato dopo \(consecutiveErrors) errori di fila: \(error.localizedDescription)")
+            onFailure?(error.localizedDescription)
             return
         }
         Log.info("Riconoscimento: \(error.localizedDescription). Riparto.")

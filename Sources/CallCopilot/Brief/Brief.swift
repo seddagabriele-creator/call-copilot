@@ -56,7 +56,7 @@ struct Brief {
         return Brief(
             kind: kind,
             languageCode: header["lingua"] ?? Config.defaultLanguageCode,
-            title: header["titolo"] ?? "",
+            title: cleanTitle(header["titolo"] ?? ""),
             body: lines.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
         )
     }
@@ -64,7 +64,12 @@ struct Brief {
     /// Titolo dal corpo: la prima riga non vuota, senza cancelletti e senza il "Brief:" iniziale.
     static func title(from body: String) -> String {
         let first = body.components(separatedBy: "\n").first { !$0.trimmingCharacters(in: .whitespaces).isEmpty } ?? ""
-        var title = first.trimmingCharacters(in: CharacterSet(charactersIn: "# ").union(.whitespaces))
+        return cleanTitle(first)
+    }
+
+    /// Senza cancelletti, spazi e il "Brief:" iniziale (anche nei brief salvati prima di questa pulizia).
+    static func cleanTitle(_ raw: String) -> String {
+        var title = raw.trimmingCharacters(in: CharacterSet(charactersIn: "# ").union(.whitespaces))
         if title.lowercased().hasPrefix("brief:") {
             title = String(title.dropFirst("brief:".count)).trimmingCharacters(in: .whitespaces)
         }

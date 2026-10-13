@@ -45,6 +45,8 @@ enum Config {
     static let requestRotationPauseSeconds: TimeInterval = 1.0
     static let recognitionRetryDelaySeconds: TimeInterval = 0.5
     static let maxConsecutiveRecognitionErrors = 5
+    /// Errori più distanti di così non si sommano: nei silenzi lunghi qualche errore è normale.
+    static let recognitionErrorWindowSeconds: TimeInterval = 30
 
     // Audio di sistema
     static let systemAudioSampleRate = 48_000

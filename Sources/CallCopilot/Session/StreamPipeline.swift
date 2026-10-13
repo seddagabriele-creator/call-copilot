@@ -15,6 +15,8 @@ final class StreamPipeline {
     var onPartial: ((Speaker, String) -> Void)?
     var onUtterance: ((Utterance) -> Void)?
     var onLanguageScores: ((Speaker, [LanguageProbe.Score]) -> Void)?
+    /// La trascrizione di questo flusso si è fermata da sola, con il motivo.
+    var onFailure: ((Speaker, String) -> Void)?
 
     private let queue: DispatchQueue
     private let source: AudioSource
@@ -130,6 +132,10 @@ final class StreamPipeline {
         }
         transcriber.onConfidence = { [weak self] confidence in
             self?.track(confidence: confidence)
+        }
+        transcriber.onFailure = { [weak self] message in
+            guard let self else { return }
+            self.onFailure?(self.speaker, message)
         }
     }
 

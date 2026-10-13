@@ -16,14 +16,22 @@ final class MicCapture: AudioSource {
                 Log.info("Cancellazione dell'eco non disponibile: \(error.localizedDescription)")
             }
         }
-        let format = input.outputFormat(forBus: 0)
-        guard format.sampleRate > 0, format.channelCount > 0 else { throw CopilotError.noMicrophone }
-        input.installTap(onBus: 0, bufferSize: 4096, format: format) { [weak self] buffer, _ in
+        let native = input.outputFormat(forBus: 0)
+        guard native.sampleRate > 0, native.channelCount > 0 else { throw CopilotError.noMicrophone }
+        // Il riconoscitore vuole audio mono: con la cancellazione dell'eco (e con certi
+        // dispositivi) il microfono arriva con più canali e ogni richiesta fallisce
+        // subito ("No speech detected"). Si chiede al motore audio un canale solo, alla
+        // frequenza nativa: cambiare la frequenza qui non è permesso.
+        guard let mono = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: native.sampleRate, channels: 1, interleaved: false) else {
+            throw CopilotError.noMicrophone
+        }
+        input.installTap(onBus: 0, bufferSize: 4096, format: mono) { [weak self] buffer, _ in
             self?.onBuffer?(buffer)
         }
         engine.prepare()
         try engine.start()
-        Log.info("Microfono attivo: \(Int(format.sampleRate)) Hz, \(format.channelCount) canali")
+        let device = AVCaptureDevice.default(for: .audio)?.localizedName ?? "dispositivo sconosciuto"
+        Log.info("Microfono attivo: \(device), \(Int(native.sampleRate)) Hz, \(native.channelCount) canali → mono")
     }
 
     func stop() {
