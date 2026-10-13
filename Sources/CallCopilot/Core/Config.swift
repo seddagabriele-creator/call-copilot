@@ -86,6 +86,9 @@ enum Config {
     static let maxCardPoints = 5
     static let maxPointWords = 20
     static let maxPhraseWords = 25
+    /// Il succo dell'ultimo intervento dell'altra parte, sopra le frasi: fino a 3 righe corte.
+    static let maxAskLines = 3
+    static let maxAskWords = 14
 
     // Aiuto
     /// Istruzioni sul sito, aperte dal menu quando c'è un avviso.

@@ -1,6 +1,6 @@
 # Schede
 
-Una scheda è l'unica cosa che l'utente vede in chiamata: un'etichetta e da due a cinque frasi da dire così come sono, più al massimo una frase di apertura o chiusura. Non è un sottotitolo e non è una scaletta di titoli: è la risposta, pronta. Queste regole valgono per il modello (`prompts/live.md`) e per il filtro nell'app (`CallCoach`).
+Una scheda è l'unica cosa che l'utente vede in chiamata: sopra, con l'etichetta LORO, il succo dell'ultimo intervento dell'altra parte (la domanda, o i punti toccati, fino a 3 righe); sotto, con l'etichetta IO, da una a cinque frasi da dire così come sono, più al massimo una frase di apertura o chiusura. Quante frasi lo decide la domanda: una secca ne vuole una o due, una ampia fino a cinque; una frase fuori domanda è rumore. Non è un sottotitolo e non è una scaletta di titoli: è la risposta, pronta. Queste regole valgono per il modello (`prompts/live.md`) e per il filtro nell'app (`CallCoach`).
 
 ## Tipi
 
@@ -47,6 +47,7 @@ Un solo oggetto JSON, niente altro:
 ```
 
 - `type`: uno dei sette tipi.
+- `ask`: il succo dell'ultimo intervento dell'altra parte, da 0 a 3 righe corte, nella lingua della chiamata.
 - `points`: lista di frasi, anche vuota. Una frase che inizia con `~` è improvvisata, non dal brief.
 - `phrase`: assente se non serve.
 - `reason`: una riga, per il log.

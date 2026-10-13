@@ -34,6 +34,9 @@ struct Card: Equatable {
     }
 
     let kind: Kind
+    /// Il succo dell'ultimo intervento dell'altra parte (la domanda, o i punti toccati):
+    /// resta sopra le frasi, con l'etichetta LORO, così si vede cosa è stato chiesto.
+    let ask: [String]
     let points: [Line]
     let phrase: Line?
     let reason: String
@@ -59,7 +62,10 @@ struct Card: Equatable {
         }
     }
 
+    /// Solo le frasi da dire: è su queste che si evita di ripetere una scheda.
     var text: String { (points.map(\.marked) + [phrase?.marked ?? ""]).joined(separator: " | ") }
+    /// Tutta la scheda, per il log e per dire al modello cosa c'è a schermo.
+    var summary: String { ask.isEmpty ? "io: \(text)" : "loro: \(ask.joined(separator: " / ")) — io: \(text)" }
     var isEmpty: Bool { points.isEmpty && (phrase?.text.isEmpty ?? true) }
 }
 
@@ -94,7 +100,11 @@ enum CoachReply {
             if points.isEmpty, phrase == nil, let text = object["text"] as? String {
                 points = [Card.Line(raw: text, maxWords: Config.maxPointWords)].filter { !$0.text.isEmpty }
             }
-            let card = Card(kind: kind, points: points, phrase: phrase, reason: reason, done: done)
+            let ask = (object["ask"] as? [String] ?? [])
+                .map { clipWords($0, to: Config.maxAskWords) }
+                .filter { !$0.isEmpty }
+                .prefix(Config.maxAskLines)
+            let card = Card(kind: kind, ask: Array(ask), points: points, phrase: phrase, reason: reason, done: done)
             return card.isEmpty ? .none(reason: reason, done: done) : .card(card)
         }
     }

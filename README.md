@@ -36,7 +36,7 @@ Serve **Claude Code** sul Mac, con il login dell'abbonamento: `curl -fsSL https:
 
 1. Icona → **Prepara brief…**: scegli il tipo e la lingua, racconta la chiamata (con chi, cosa vuoi ottenere, cosa sai), allega CV, annuncio o note. **Prepara il brief con Claude**: Opus scrive il brief nel template; leggilo, correggilo, **Salva**.
 2. **Avvia ascolto**: con un brief attivo parte anche il coach. La voce "Claude: …" nel menu dice cosa sta facendo e quanto ci mette a rispondere.
-3. Quando dall'altra parte fanno una domanda che tocca il brief, o quando manca qualcosa, sopra la webcam compare una scheda: da due a cinque frasi da dire così come sono, che restano finché non le hai dette o il tema cambia. Se la domanda non è nel brief (a sorpresa, di ragionamento, sul CV), la scheda arriva lo stesso: le frasi improvvisate sono in corsivo color pesca, segnate con "~", da usare come traccia e non come fatti. Quando va tutto bene, niente.
+3. Quando dall'altra parte fanno una domanda che tocca il brief, o quando manca qualcosa, sopra la webcam compare una scheda: in alto, con l'etichetta LORO, il succo di quello che ti hanno chiesto; sotto, con l'etichetta IO, da una a cinque frasi da dire così come sono (poche se la domanda era secca), che restano finché non le hai dette o il tema cambia. Se la domanda non è nel brief (a sorpresa, di ragionamento, sul CV), la scheda arriva lo stesso: le frasi improvvisate sono in corsivo color pesca, segnate con "~", da usare come traccia e non come fatti. Quando va tutto bene, niente.
 
 Senza brief attivo l'app trascrive e basta.
 

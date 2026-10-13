@@ -155,7 +155,7 @@ final class CallCoach {
         lastSendAt = Date()
         var lines = deltaLines
         if let card = currentCard {
-            lines.append("scheda visibile (\(card.kind.rawValue)): \(card.text)")
+            lines.append("scheda visibile (\(card.kind.rawValue)): \(card.summary)")
         }
         lines.append("evento: \(event.label)")
         let message = lines.joined(separator: "\n")
@@ -195,7 +195,7 @@ final class CallCoach {
             show(nil)
         case .card(let card):
             covered.formUnion(card.done)
-            Log.info("coach ← \(card.kind.rawValue): \(card.text) (\(card.reason)) \(seconds)s")
+            Log.info("coach ← \(card.kind.rawValue): \(card.summary) (\(card.reason)) \(seconds)s")
             consider(card)
         }
         finishTurn()

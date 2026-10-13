@@ -52,6 +52,8 @@ struct CardView: View {
 
     /// Righe improvvisate (segnate "~" dal modello): tonde, corsive, color pesca.
     private let improvisedColor = Color(red: 1.0, green: 0.82, blue: 0.6)
+    /// Il blocco LORO (cosa hanno chiesto) ha lo stesso azzurro della loro riga di trascrizione.
+    private let themColor = Color(red: 0.55, green: 0.85, blue: 1.0)
 
     private var color: Color {
         switch card.kind {
@@ -65,7 +67,22 @@ struct CardView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text(card.title.uppercased())
+            if !card.ask.isEmpty {
+                Text(Speaker.them.label.uppercased())
+                    .font(.system(size: 10, weight: .bold))
+                    .tracking(1)
+                    .foregroundColor(themColor.opacity(0.8))
+                ForEach(Array(card.ask.enumerated()), id: \.offset) { _, line in
+                    Text(line)
+                        .font(.system(size: 13, weight: .regular))
+                        .foregroundColor(themColor.opacity(0.95))
+                }
+                Rectangle()
+                    .fill(Color.white.opacity(0.15))
+                    .frame(height: 1)
+                    .padding(.vertical, 3)
+            }
+            Text("\(Speaker.me.label.uppercased()) · \(card.title.uppercased())")
                 .font(.system(size: 10, weight: .bold))
                 .tracking(1)
                 .foregroundColor(color.opacity(0.8))
