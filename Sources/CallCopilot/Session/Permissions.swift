@@ -22,7 +22,7 @@ enum Permissions {
         }
     }
 
-    /// Solo per il log: cosa crede macOS del permesso Registrazione schermo.
+    /// Cosa crede macOS del permesso Registrazione schermo per questo processo.
     static func screenCapturePreflight() -> Bool {
         CGPreflightScreenCaptureAccess()
     }
@@ -30,5 +30,26 @@ enum Permissions {
     /// Mostra la richiesta di sistema, se non è mai stata mostrata a questa app.
     static func requestScreenCapture() {
         CGRequestScreenCaptureAccess()
+    }
+
+    /// Con la firma ad hoc ogni build è un'app diversa per macOS: dopo un aggiornamento
+    /// l'interruttore in Impostazioni resta acceso ma vale per la build vecchia, e la
+    /// nuova viene negata senza rimedio dall'interfaccia. Cancellare la voce vecchia
+    /// (lo stesso `tccutil reset` che si farebbe nel Terminale) fa ricomparire la
+    /// richiesta di sistema, che crea la voce giusta.
+    static func resetScreenCaptureApproval() {
+        let bundleID = Bundle.main.bundleIdentifier ?? "it.callcopilot.app"
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/tccutil")
+        process.arguments = ["reset", "ScreenCapture", bundleID]
+        process.standardOutput = FileHandle.nullDevice
+        process.standardError = FileHandle.nullDevice
+        do {
+            try process.run()
+            process.waitUntilExit()
+            Log.info("Permesso Registrazione schermo azzerato (tccutil, esito \(process.terminationStatus)): macOS lo chiederà di nuovo")
+        } catch {
+            Log.error("tccutil non eseguibile: \(error.localizedDescription)")
+        }
     }
 }

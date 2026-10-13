@@ -37,6 +37,9 @@ final class ListeningSession {
     private var languages: [Speaker: String] = [:]
     /// Flussi con sonda inconclusa, in attesa che l'altro decida.
     private var waiting: Set<Speaker> = []
+    /// Il permesso Registrazione schermo si azzera al massimo una volta per avvio dell'app:
+    /// la seconda volta che manca, vuol dire che è stato appena concesso e serve riaprire.
+    private var screenCaptureResetDone = false
 
     func start() {
         switch state {
@@ -92,6 +95,10 @@ final class ListeningSession {
             waiting = []
             pipelines = [me, them]
             try await me.start()
+            if !Permissions.screenCapturePreflight(), !screenCaptureResetDone {
+                screenCaptureResetDone = true
+                Permissions.resetScreenCaptureApproval()
+            }
             await startSystemAudio(them)
             switch mode {
             case .fixed(_, let name):
@@ -129,7 +136,7 @@ final class ListeningSession {
             if SystemAudioCapture.isPermissionError(error) {
                 Log.error(CopilotError.screenCaptureDenied.errorDescription ?? "")
                 Permissions.requestScreenCapture()
-                onWarning?("Solo microfono: Registrazione schermo negata da macOS")
+                onWarning?("Solo microfono: consenti Registrazione schermo, poi Esci e riapri")
             } else {
                 onWarning?("Solo microfono: audio di sistema non disponibile")
             }

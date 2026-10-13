@@ -58,9 +58,7 @@ La trascrizione usa i modelli della Dettatura di macOS, che vanno scaricati una 
 
 Senza cuffie il microfono sentirebbe anche l'altra voce dalle casse: l'app attiva la cancellazione dell'eco di macOS (la stessa delle videochiamate) per tenere pulita la riga IO. Se nella riga IO compaiono comunque parole dell'altra voce, usa le cuffie.
 
-Firma: le build sono firmate ad hoc con un requisito designato stabile (`identifier "it.callcopilot.app"`), che è ciò che macOS salva quando concedi un permesso: così ogni build è la stessa app e i permessi restano tra un aggiornamento e l'altro. Non è una firma Apple: il tasto destro → Apri al primo avvio resta. Un certificato auto-firmato non serve allo scopo: sui Mac che non lo conoscono la firma risulta non attendibile e la Registrazione schermo, pur accesa, non vale.
-
-Se la Registrazione schermo risulta abilitata ma l'app dice che manca, l'app continua con il solo microfono e lo scrive nel menu (voce "Come risolvere…"); il motivo esatto è in `~/CallCopilot/logs/app.log`. Rimedio: Esci, nel Terminale `tccutil reset ScreenCapture it.callcopilot.app`, riapri, Avvia ascolto e concedi di nuovo.
+Firma: le build sono firmate ad hoc. Per macOS ogni build è un'app nuova, quindi dopo un aggiornamento la Registrazione schermo va concessa di nuovo: l'app se ne accorge, cancella da sola il permesso vecchio (lo stesso `tccutil reset ScreenCapture it.callcopilot.app` del Terminale) e fa ricomparire la richiesta di macOS; consenti, Esci, riapri. Intanto va avanti con il solo microfono e lo scrive nel menu. Un requisito designato stabile nella firma ad hoc non basta (provato: macOS lo ignora) e un certificato auto-firmato nemmeno (sui Mac che non lo conoscono la firma non è attendibile). L'unica identità che tiene tra le build è un certificato Apple, anche quello gratuito di un Apple ID creato con Xcode: se c'è nel portachiavi (o nei secret del repo), `bundle.sh` lo usa.
 
 ## Struttura
 
