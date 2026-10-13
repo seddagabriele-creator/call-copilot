@@ -202,9 +202,9 @@
             <div class="border-4 border-brand-text p-8 rounded-[2rem] transform rotate-1">
                 <div class="step-num mb-3">2</div>
                 <h3 class="font-bold text-2xl font-syne mb-2">Open it the right way</h3>
-                <p class="font-inter text-lg leading-relaxed">Do not double-click the first time. In Applications, <strong>right-click (or Control-click) CallCopilot → Open</strong>, then <strong>Open</strong> again in the dialog. A double-click shows “Apple could not verify…” with no way through. From then on it opens normally.</p>
+                <p class="font-inter text-lg leading-relaxed">Do not double-click the first time. In Applications, <strong>right-click (or Control-click) CallCopilot → Open</strong>. Often the first time macOS still answers “cannot be opened… may contain malware” with no Open button: close it and <strong>right-click → Open a second time</strong>. Now the dialog has an <strong>Open</strong> button: click it. A double-click never gets you past that dialog. From then on it opens normally.</p>
                 <p class="font-inter text-sm opacity-70 mt-3">Stuck anyway? Open Terminal (Applications → Utilities), paste <code>xattr -dr com.apple.quarantine /Applications/CallCopilot.app</code>, press Enter, then double-click the app.</p>
-                <p class="font-inter text-sm opacity-70 mt-3"><strong>Updating later:</strong> quit the app (menu bar icon → Esci), download the zip again, replace the app in Applications, right-click → Open once more. Permissions are kept.</p>
+                <p class="font-inter text-sm opacity-70 mt-3"><strong>Updating later:</strong> quit the app (menu bar icon → Esci, and check the wave icon is gone), download the zip again, replace the app in Applications, right-click → Open once more (twice, if the first try has no Open button). Permissions are kept.</p>
             </div>
             <div class="border-4 border-brand-text p-8 rounded-[2rem] transform rotate-1">
                 <div class="step-num mb-3">3</div>
@@ -431,7 +431,7 @@ First brief: a job interview. Use the CV and cover letters attached for profile,
         <div class="space-y-4">
             <details class="border-b-2 border-brand-text/30 pb-4">
                 <summary class="flex justify-between items-center font-bold text-xl md:text-2xl font-syne py-2">“CallCopilot can't be opened because Apple cannot check it for malicious software.” <i data-lucide="chevron-down" class="w-6 h-6 chev transition-transform shrink-0"></i></summary>
-                <p class="prose-copy mt-2">You double-clicked. Close that dialog, right-click the app → <strong>Open</strong> → <strong>Open</strong>. If the dialog still has no Open button, run in Terminal: <code>xattr -dr com.apple.quarantine /Applications/CallCopilot.app</code>, then double-click.</p>
+                <p class="prose-copy mt-2">Normal on the first try, even with a right-click. Close that dialog and right-click the app → <strong>Open</strong> again: the second time the dialog has an <strong>Open</strong> button. If it still has none after two tries, run in Terminal: <code>xattr -dr com.apple.quarantine /Applications/CallCopilot.app</code>, then double-click.</p>
             </details>
             <details class="border-b-2 border-brand-text/30 pb-4">
                 <summary class="flex justify-between items-center font-bold text-xl md:text-2xl font-syne py-2">The menu says “Model Italiano not downloaded”. <i data-lucide="chevron-down" class="w-6 h-6 chev transition-transform shrink-0"></i></summary>

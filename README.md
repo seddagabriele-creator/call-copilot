@@ -42,7 +42,7 @@ Senza brief attivo l'app trascrive e basta.
 
 ## Provarlo (fase 1)
 
-**Senza installare niente.** Ogni push su `main` viene compilato da GitHub su un Mac virtuale e pubblicato qui: [ultima build](https://github.com/seddagabriele-creator/call-copilot/releases/tag/latest). Scarica `CallCopilot.zip`, estrai, sposta `CallCopilot.app` in Applicazioni. La prima volta aprila con tasto destro → Apri: è firmata senza certificato Apple e macOS chiede conferma. L'app vive nella barra dei menu (icona a forma d'onda), non nel Dock.
+**Senza installare niente.** Ogni push su `main` viene compilato da GitHub su un Mac virtuale e pubblicato qui: [ultima build](https://github.com/seddagabriele-creator/call-copilot/releases/tag/latest). Scarica `CallCopilot.zip`, estrai, sposta `CallCopilot.app` in Applicazioni. La prima volta aprila con tasto destro → Apri: è firmata senza certificato Apple e macOS chiede conferma. Spesso al primo tentativo dice "non può essere aperta" senza il tasto Apri: chiudi e rifai tasto destro → Apri, la seconda volta il tasto c'è. L'app vive nella barra dei menu (icona a forma d'onda), non nel Dock.
 
 **Oppure compilando sul Mac**, con gli strumenti da riga di comando di Xcode (`xcode-select --install`):
 
