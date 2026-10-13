@@ -3,6 +3,11 @@ import os
 
 /// Log su stdout, su os_log e in ~/CallCopilot/logs/app.log.
 enum Log {
+    /// Falso nel processo riconoscitore, dove stdout porta i risultati.
+    static var printsToStdout = true
+    /// Etichetta per distinguere i processi nel file di log (es. "helper").
+    static var tag = ""
+
     private static let logger = Logger(subsystem: "it.callcopilot", category: "app")
     private static let queue = DispatchQueue(label: "it.callcopilot.log")
     private static let timeFormatter: DateFormatter = {
@@ -31,8 +36,11 @@ enum Log {
     }
 
     private static func write(level: String, _ message: String) {
-        let line = "\(timeFormatter.string(from: Date())) [\(level)] \(message)\n"
-        print(line, terminator: "")
+        let label = tag.isEmpty ? "" : " [\(tag)]"
+        let line = "\(timeFormatter.string(from: Date())) [\(level)]\(label) \(message)\n"
+        if printsToStdout {
+            print(line, terminator: "")
+        }
         guard let fileURL, let data = line.data(using: .utf8) else { return }
         queue.async {
             if let handle = try? FileHandle(forWritingTo: fileURL) {

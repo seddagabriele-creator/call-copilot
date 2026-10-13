@@ -23,8 +23,9 @@ final class StreamPipeline {
     private let detector: TurnDetector
     /// Lingue tra cui scegliere in modalità automatica; nil se la lingua è fissa.
     private let candidates: [LanguageProbe.Candidate]?
-    private var transcriber: Transcriber?
+    private var transcriber: SpeechTranscribing?
     private var probe: LanguageProbe?
+    private var loggedFirstText = false
     private var recentConfidences: [Double] = []
     private var lastActivation = Date.distantPast
 
@@ -37,7 +38,7 @@ final class StreamPipeline {
         switch language {
         case .fixed(let code, let name):
             candidates = nil
-            let transcriber = try Transcriber(locale: Locale(identifier: code), languageName: name, queue: queue)
+            let transcriber = try makeTranscriber(code: code, name: name)
             wire(transcriber)
             self.transcriber = transcriber
         case .detect(let list):
@@ -86,7 +87,7 @@ final class StreamPipeline {
             let heard = probe?.text(for: code) ?? ""
             probe?.cancel()
             probe = nil
-            let transcriber = try Transcriber(locale: Locale(identifier: code), languageName: name, queue: queue)
+            let transcriber = try makeTranscriber(code: code, name: name)
             wire(transcriber)
             self.transcriber = transcriber
             transcriber.start()
@@ -120,9 +121,23 @@ final class StreamPipeline {
         probe.start()
     }
 
-    private func wire(_ transcriber: Transcriber) {
+    /// macOS concede un solo riconoscimento locale alla volta per processo: il flusso
+    /// degli altri gira in un processo separato, la propria voce in questo.
+    private func makeTranscriber(code: String, name: String) throws -> SpeechTranscribing {
+        let locale = Locale(identifier: code)
+        if speaker == .them {
+            return try RemoteTranscriber(locale: locale, languageName: name, queue: queue)
+        }
+        return try Transcriber(locale: locale, languageName: name, queue: queue)
+    }
+
+    private func wire(_ transcriber: SpeechTranscribing) {
         transcriber.onUpdate = { [weak self] text, isFinal in
             guard let self else { return }
+            if !self.loggedFirstText, !text.isEmpty {
+                self.loggedFirstText = true
+                Log.info("Prima trascrizione \(self.speaker.label): \(text.prefix(60))")
+            }
             self.detector.update(text: text)
             if isFinal {
                 // Il riconoscitore ha deciso che la frase è finita: il turno si chiude qui.
@@ -159,7 +174,7 @@ final class StreamPipeline {
     }
 
     /// Una richiesta troppo lunga viene chiusa nella prima pausa utile.
-    private func rotateRequestIfStale(_ transcriber: Transcriber) {
+    private func rotateRequestIfStale(_ transcriber: SpeechTranscribing) {
         guard transcriber.secondsSinceRequestStart > Config.recognitionRequestMaxSeconds,
               detector.secondsSinceLastChange > Config.requestRotationPauseSeconds else { return }
         if detector.hasOpenTurn {

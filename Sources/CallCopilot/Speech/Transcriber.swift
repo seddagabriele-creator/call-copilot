@@ -3,7 +3,7 @@ import Speech
 
 /// Riconoscimento vocale locale (Speech framework, on-device) su un flusso di buffer.
 /// Tutti i metodi vanno chiamati sulla coda passata a `init`; anche i callback arrivano lì.
-final class Transcriber {
+final class Transcriber: SpeechTranscribing {
     /// Testo corrente della richiesta in corso e se il riconoscitore la considera chiusa.
     var onUpdate: ((_ text: String, _ isFinal: Bool) -> Void)?
     /// Confidenza media (0-1) di ogni richiesta chiusa, quando il riconoscitore la fornisce.
@@ -34,6 +34,12 @@ final class Transcriber {
         guard recognizer.supportsOnDeviceRecognition else {
             throw CopilotError.onDeviceUnavailable(language: languageName)
         }
+        // I risultati arrivano sulla coda del flusso, non sulla coda principale: così
+        // funziona anche nel processo riconoscitore, che non ha un run loop.
+        let callbacks = OperationQueue()
+        callbacks.maxConcurrentOperationCount = 1
+        callbacks.underlyingQueue = queue
+        recognizer.queue = callbacks
         self.recognizer = recognizer
     }
 
