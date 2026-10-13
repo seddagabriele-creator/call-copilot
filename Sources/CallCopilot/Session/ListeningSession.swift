@@ -177,12 +177,13 @@ final class ListeningSession {
     /// Lingua fissa (dal brief o dal menu), oppure rilevamento tra le lingue che hanno il modello.
     private func languageMode(for languageCode: String) throws -> StreamPipeline.LanguageMode {
         if languageCode != Settings.autoLanguageCode {
-            return .fixed(code: languageCode, name: Settings.languageName(for: languageCode))
+            return .fixed(code: Settings.onDeviceCode(for: languageCode), name: Settings.languageName(for: languageCode))
         }
         let candidates = Settings.languages.compactMap { language -> LanguageProbe.Candidate? in
-            guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: language.code)),
+            let code = Settings.onDeviceCode(for: language.code)
+            guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: code)),
                   recognizer.supportsOnDeviceRecognition else { return nil }
-            return LanguageProbe.Candidate(code: language.code, name: language.name, recognizer: recognizer)
+            return LanguageProbe.Candidate(code: code, name: language.name, recognizer: recognizer)
         }
         guard let only = candidates.first else {
             throw CopilotError.onDeviceUnavailable(language: Settings.languages.map { $0.name }.joined(separator: ", "))
