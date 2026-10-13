@@ -1,6 +1,7 @@
 import Foundation
 
-/// Quello che l'utente vede sopra la webcam: fino a tre punti e una frase.
+/// Quello che l'utente vede sopra la webcam: da due a cinque frasi da dire così come
+/// sono, più al massimo una frase di apertura o chiusura.
 struct Card: Equatable {
     enum Kind: String {
         case ricorda, cambia, frase, attenzione, chiedi

@@ -7,7 +7,7 @@ App macOS che ascolta una chiamata (te + interlocutore), la confronta con un bri
 ## Principi non negoziabili
 
 - **Zero interazione durante la chiamata.** Nessun tasto, nessun click. Parte e si ferma con il microfono.
-- **Un messaggio alla volta, massimo 12 parole, svanisce da solo.** Quando va bene, non appare niente.
+- **Una scheda alla volta: frasi intere da dire così come sono, non titoli.** Resta finché non è detta o il tema cambia; non svanisce a tempo. Quando va bene, non appare niente.
 - **Locale tranne Claude.** Audio mai salvato, trascrizione sul Mac, dati in `~/CallCopilot/`.
 - **Claude tramite Claude Code**, con l'abbonamento dell'utente. Sonnet in diretta, Opus prima e dopo. Il modello è un'impostazione, non una costante nel codice.
 

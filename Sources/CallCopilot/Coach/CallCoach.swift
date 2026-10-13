@@ -6,6 +6,8 @@ final class CallCoach {
     enum Event {
         case start
         case endOfTurn
+        /// L'utente sta rispondendo con una scheda a schermo: il coach la aggiorna o la toglie.
+        case progress
         case monologue(seconds: Int)
         case silence
 
@@ -13,6 +15,7 @@ final class CallCoach {
             switch self {
             case .start: return "inizio"
             case .endOfTurn: return "fine_turno"
+            case .progress: return "progresso"
             case .monologue(let seconds): return "monologo: \(seconds)"
             case .silence: return "silenzio"
             }
@@ -22,8 +25,9 @@ final class CallCoach {
             switch self {
             case .start: return 0
             case .silence: return 1
-            case .monologue: return 2
-            case .endOfTurn: return 3
+            case .progress: return 2
+            case .monologue: return 3
+            case .endOfTurn: return 4
             }
         }
     }
@@ -48,6 +52,9 @@ final class CallCoach {
     private var recentTexts: [(text: String, at: Date)] = []
     private var covered: Set<String> = []
     private var hideTimer: DispatchSourceTimer?
+    private var lastSendAt = Date.distantPast
+    /// L'utente ha parlato da quando la scheda è a schermo: vale un `progresso`.
+    private var progressPending = false
     private var tickTimer: DispatchSourceTimer?
 
     private var lastMePartial = Date.distantPast
@@ -83,6 +90,9 @@ final class CallCoach {
     func noteUtterance(_ utterance: Utterance) {
         queue.async {
             self.deltaLines.append("[\(self.timeFormatter.string(from: utterance.start))] \(utterance.speaker.label): \(utterance.text)")
+            if utterance.speaker == .me, self.currentCard != nil {
+                self.progressPending = true
+            }
             if utterance.speaker == .them {
                 self.meRunStart = nil
                 if utterance.wordCount >= Config.minWordsForEvent {
@@ -124,6 +134,11 @@ final class CallCoach {
             silenceSent = true
             trigger(.silence)
         }
+        if currentCard != nil, progressPending, !inFlight,
+           now.timeIntervalSince(lastSendAt) > Config.cardProgressSeconds {
+            progressPending = false
+            trigger(.progress)
+        }
     }
 
     private func trigger(_ event: Event) {
@@ -137,7 +152,13 @@ final class CallCoach {
 
     private func send(_ event: Event) {
         inFlight = true
-        let message = (deltaLines + ["evento: \(event.label)"]).joined(separator: "\n")
+        lastSendAt = Date()
+        var lines = deltaLines
+        if let card = currentCard {
+            lines.append("scheda visibile (\(card.kind.rawValue)): \(card.text)")
+        }
+        lines.append("evento: \(event.label)")
+        let message = lines.joined(separator: "\n")
         deltaLines = []
         onStatus?("Claude: \(event.label)…")
         Log.info("coach → \(event.label) (\(message.count) caratteri)")
@@ -197,12 +218,6 @@ final class CallCoach {
             Log.info("coach: scheda scartata, già mostrata")
             return
         }
-        if let current = currentCard, card.kind != .attenzione,
-           now.timeIntervalSince(cardShownAt) < Config.cardMinReplaceSeconds,
-           card.priority <= current.priority {
-            Log.info("coach: scheda scartata, troppo presto dopo la precedente")
-            return
-        }
         recentTexts.append((text: card.text, at: now))
         show(card)
     }
@@ -210,13 +225,14 @@ final class CallCoach {
     private func show(_ card: Card?) {
         currentCard = card
         cardShownAt = Date()
+        progressPending = false
         onCard?(card)
         hideTimer?.cancel()
         hideTimer = nil
         guard let card else { return }
-        let seconds = card.kind == .attenzione ? Config.attentionVisibleSeconds : Config.cardVisibleSeconds
+        // La scheda resta finché il coach non la toglie: il timer è solo la rete di sicurezza.
         let timer = DispatchSource.makeTimerSource(queue: queue)
-        timer.schedule(deadline: .now() + seconds)
+        timer.schedule(deadline: .now() + Config.cardMaxVisibleSeconds)
         timer.setEventHandler { [weak self] in
             guard let self, self.currentCard == card else { return }
             self.currentCard = nil

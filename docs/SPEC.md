@@ -12,7 +12,7 @@ Non è: un registratore, un trascrittore da rileggere, un chatbot con cui parlar
 |---|---|---|
 | P1 | Zero interazione durante la chiamata | Parte con il microfono, si ferma con il microfono. Nessun tasto ha senso in diretta. |
 | P2 | Un suggerimento alla volta | Il nuovo sostituisce il vecchio. Mai una lista. |
-| P3 | Massimo 12 parole | Si legge con la coda dell'occhio in un secondo. |
+| P3 | Frasi da dire così come sono | Niente titoli da interpretare: ogni riga è una frase intera, semplice, in prima persona, nella lingua della chiamata. Da due a cinque, lette in ordine sono la risposta. |
 | P4 | Il silenzio è la risposta normale | La maggior parte dei turni non produce niente. |
 | P5 | Immediato | Suggerimento a schermo entro 2 s dalla fine del turno dell'interlocutore. |
 | P6 | Locale tranne Claude | Audio mai salvato. Trascrizione sul Mac. Solo testo a Claude. |
@@ -112,9 +112,9 @@ Consumo atteso: ~80 richieste piccole per ora di chiamata, con prefisso in cache
 
 ## 8. Overlay
 
-- Scheda larga ~480 pt, ancorata al bordo superiore dello schermo in corrispondenza della webcam (centrata); l'altezza segue il contenuto: etichetta del tipo, fino a tre punti, una frase in corsivo.
+- Scheda larga ~480 pt, ancorata al bordo superiore dello schermo in corrispondenza della webcam (centrata); l'altezza segue il contenuto: etichetta del tipo, da due a cinque frasi, una frase extra in corsivo.
 - Alto contrasto, sfondo scuro semitrasparente, colore per tipo (vedi `docs/NUDGES.md`).
-- Resta 30 s (`attenzione` 15 s), poi svanisce; una scheda nuova sostituisce la precedente con le regole del filtro. Quando non c'è niente da dire, non si vede niente.
+- Resta finché il coach non la toglie (`clear`) o la sostituisce: nelle chiamate vere arriva una domanda e poi si parla a lungo, le frasi devono restare finché non sono dette o il tema cambia. Mentre l'utente risponde, l'evento `progresso` (ogni 20 s) fa togliere le frasi già dette. Rete di sicurezza: 4 minuti. Quando non c'è niente da dire, non si vede niente.
 - Sotto la scheda, a scelta dal menu, le ultime battute di IO e LORO (piccole, per verificare la trascrizione).
 - Mai suoni, mai animazioni oltre la dissolvenza. Non prende mai il focus (`NSPanel` non attivabile).
 - `sharingType = .none`: chi è in chiamata non la vede se condividi lo schermo.

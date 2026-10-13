@@ -71,7 +71,7 @@ struct CardView: View {
                     Text("•")
                     Text(point)
                 }
-                .font(.system(size: 15, weight: .medium))
+                .font(.system(size: 14, weight: .medium))
                 .foregroundColor(color)
             }
             if let phrase = card.phrase {

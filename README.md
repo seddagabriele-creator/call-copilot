@@ -10,7 +10,7 @@ Durante la chiamata non si tocca niente. Parte quando si accende il microfono e 
 
 **Prima.** Racconti a Claude di cosa si tratta (scrivendo o a voce): con chi parli, cosa vuoi ottenere, cosa sai già. Opus trasforma il racconto in un brief strutturato: punti da coprire, obiezioni probabili con le risposte, frasi pronte scritte con la tua voce, domande da fare. Lo leggi, lo correggi, è pronto.
 
-**Durante.** L'app trascrive in locale le due voci, separate alla fonte (microfono = tu, audio di sistema = gli altri, uno o più). A ogni turno dell'interlocutore, e ogni 40 secondi se stai parlando da più di un minuto, Sonnet riceve solo le ultime battute e risponde in un secondo con un suggerimento di massimo 12 parole, o con niente. Quando va tutto bene, lo schermo resta vuoto.
+**Durante.** L'app trascrive in locale le due voci, separate alla fonte (microfono = tu, audio di sistema = gli altri, uno o più). A ogni turno dell'interlocutore, e ogni 40 secondi se stai parlando da più di un minuto, Sonnet riceve solo le ultime battute e risponde in un secondo con una scheda, o con niente. La scheda sono frasi intere da dire così come sono, semplici, nella lingua della chiamata, e resta finché non le hai dette o il tema cambia. Quando va tutto bene, lo schermo resta vuoto.
 
 **Dopo.** Opus scrive il riepilogo, cosa è andato e cosa no, i prossimi passi (e per le vendite la bozza del follow-up), e aggiorna una memoria per persona o azienda che alimenta il brief della prossima volta.
 
@@ -36,7 +36,7 @@ Serve **Claude Code** sul Mac, con il login dell'abbonamento: `curl -fsSL https:
 
 1. Icona → **Prepara brief…**: scegli il tipo e la lingua, racconta la chiamata (con chi, cosa vuoi ottenere, cosa sai), allega CV, annuncio o note. **Prepara il brief con Claude**: Opus scrive il brief nel template; leggilo, correggilo, **Salva**.
 2. **Avvia ascolto**: con un brief attivo parte anche il coach. La voce "Claude: …" nel menu dice cosa sta facendo e quanto ci mette a rispondere.
-3. Quando dall'altra parte fanno una domanda che tocca il brief, o quando manca qualcosa, sopra la webcam compare una scheda: fino a tre punti e una frase pronta. Quando va tutto bene, niente.
+3. Quando dall'altra parte fanno una domanda che tocca il brief, o quando manca qualcosa, sopra la webcam compare una scheda: da due a cinque frasi da dire così come sono, che restano finché non le hai dette o il tema cambia. Quando va tutto bene, niente.
 
 Senza brief attivo l'app trascrive e basta.
 

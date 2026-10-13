@@ -74,15 +74,17 @@ enum Config {
     static let coachTickSeconds: TimeInterval = 5
     /// Pausa oltre la quale una "corsa" di parlato dell'utente si considera finita.
     static let speechGapSeconds: TimeInterval = 3
-    /// Quanto resta a schermo una scheda, e una di tipo attenzione.
-    static let cardVisibleSeconds: TimeInterval = 30
-    static let attentionVisibleSeconds: TimeInterval = 15
-    /// Una scheda nuova non sostituisce la precedente prima di così (salvo attenzione).
-    static let cardMinReplaceSeconds: TimeInterval = 8
+    /// Una scheda resta finché il coach non la toglie o la sostituisce; questo è solo
+    /// il limite di sicurezza, se Claude non risponde più.
+    static let cardMaxVisibleSeconds: TimeInterval = 240
+    /// Con una scheda a schermo e l'utente che parla, il coach rilegge ogni tanto per
+    /// togliere le frasi già dette (evento `progresso`).
+    static let cardProgressSeconds: TimeInterval = 20
     /// Una scheda identica a una già mostrata entro questo tempo viene scartata.
     static let cardDedupSeconds: TimeInterval = 300
-    static let maxCardPoints = 3
-    static let maxPointWords = 12
+    /// Frasi intere, da dire così come sono: fino a cinque, fino a 20 parole l'una.
+    static let maxCardPoints = 5
+    static let maxPointWords = 20
     static let maxPhraseWords = 25
 
     // Aiuto
