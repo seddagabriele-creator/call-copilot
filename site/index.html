@@ -187,7 +187,7 @@
     <!-- DOWNLOAD -->
     <section id="download" class="py-24 px-6 md:px-12 max-w-7xl mx-auto">
         <h2 class="font-titan text-5xl md:text-7xl mb-6 border-b-4 border-brand-text inline-block pb-2">DOWNLOAD.</h2>
-        <p class="prose-copy max-w-3xl mb-12">Every change is built automatically on GitHub and published as a zip. The app is not signed with an Apple certificate (that costs 99 $ a year and this is a tool for friends), so macOS makes you confirm with a right-click the first time you open each download, and asks for Screen Recording again after each update.</p>
+        <p class="prose-copy max-w-3xl mb-12">Every change is built automatically on GitHub and published as a zip. The app is not signed with an Apple certificate (that costs 99 $ a year and this is a tool for friends), so macOS makes you confirm with a right-click the first time you open each download, and may ask for Screen Recording again after an update.</p>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl">
             <div class="bg-brand-text text-brand-bg p-8 rounded-[2rem] transform -rotate-1 shadow-xl">
@@ -210,7 +210,7 @@
                 <div class="step-num mb-3">3</div>
                 <h3 class="font-bold text-2xl font-syne mb-2">Find it in the menu bar</h3>
                 <p class="font-inter text-lg leading-relaxed">There is no Dock icon and no window. Look for the <strong>waveform icon</strong> at the top right of the screen: everything lives in that menu.</p>
-                <p class="font-inter text-sm opacity-70 mt-3">The app speaks Italian for now. Menu: <em>Avvia ascolto</em> = Start listening · <em>Ferma ascolto</em> = Stop listening · <em>Riprova</em> = Retry · <em>Prepara brief…</em> = Prepare brief… · <em>Lingua</em> = Language (<em>Automatica</em> = automatic) · <em>Trascrizione nell'overlay</em> = show the transcript lines · <em>Apri cartella dati</em> = Open data folder · <em>Esci</em> = Quit. The first line of the menu is the status (<em>Fermo</em> = stopped, <em>In ascolto</em> = listening); the second is Claude's (<em>nessun brief, solo trascrizione</em> = no brief, transcript only · <em>avvio…</em> = starting · <em>pronto (2.4 s)</em> = ready, last answer took 2.4 s · <em>errore</em> = error, read the log).</p>
+                <p class="font-inter text-sm opacity-70 mt-3">The app speaks Italian for now. Menu: <em>Avvia ascolto</em> = Start listening · <em>Ferma ascolto</em> = Stop listening · <em>Riprova</em> = Retry · <em>Prepara brief…</em> = Prepare brief… · <em>Lingua</em> = Language (<em>Automatica</em> = automatic) · <em>Trascrizione nell'overlay</em> = show the transcript lines · <em>Apri cartella dati</em> = Open data folder · <em>Esci</em> = Quit. The first line of the menu is the status (<em>Fermo</em> = stopped, <em>In ascolto</em> = listening); a warning line may follow (<em>Solo microfono: …</em> = microphone only, the other side is not being heard; <em>Come risolvere…</em> = how to fix, opens this page); the next is Claude's (<em>nessun brief, solo trascrizione</em> = no brief, transcript only · <em>avvio…</em> = starting · <em>pronto (2.4 s)</em> = ready, last answer took 2.4 s · <em>errore</em> = error, read the log).</p>
             </div>
             <div class="bg-brand-blue text-white p-8 rounded-[2rem] transform -rotate-1 shadow-xl">
                 <div class="step-num mb-3">4</div>
@@ -244,7 +244,8 @@
                 <div class="step-num shrink-0 w-12">B</div>
                 <div>
                     <h3 class="font-bold text-3xl font-syne mb-3">Dictation models</h3>
-                    <p class="prose-copy">Transcription uses the on-device models of macOS Dictation, which you download once: <strong>System Settings → Keyboard → Dictation</strong>, turn it on, then under <strong>Languages → Edit</strong> add <strong>Italian, English</strong> and <strong>Spanish</strong>, the three languages the app offers. If a model is missing, the app says so in its menu (“Model English not downloaded…”).</p>
+                    <p class="prose-copy">Transcription uses the on-device models of macOS Dictation, which you download once: <strong>System Settings → Keyboard → Dictation</strong>, turn it on, then under <strong>Languages → Edit</strong> add <strong>Italian, English</strong> and <strong>Spanish</strong>, the three languages the app offers.</p>
+                    <p class="prose-copy mt-3"><strong>Added is not downloaded.</strong> Read the grey text under the Dictation switch: a language is ready only when it says it is processed “on the Mac”. If it says the files “will be downloaded later”, macOS is postponing the download, sometimes for days, with no progress shown. Dictating in that language proves nothing: Dictation can fall back to Apple's servers, the app cannot. To force the download: <strong>System Settings → Accessibility → Voice Control</strong>, turn it on, under <strong>Language</strong> pick the language and wait for “(downloading)” to disappear, then turn Voice Control off: the models stay. Then <strong>Riprova</strong> (Retry) in the app's menu, or quit and reopen it. The app accepts any variant of a language (English UK counts as English).</p>
                 </div>
             </div>
 
@@ -263,7 +264,7 @@
                     <ol class="prose-copy list-decimal pl-6 space-y-2 mt-5">
                         <li>The first command installs it (a few minutes). The second teaches Terminal where it is.</li>
                         <li><code>claude</code> starts it. Answer the first-run questions: a theme (any), then at the login step choose the option with your <strong>subscription</strong> (“Claude account with subscription”), not the API option. A browser page opens, you confirm, you come back. If it asks whether you trust the files in this folder, say yes.</li>
-                        <li>Type <code>/exit</code>. You never need to open Terminal again: the app finds Claude Code by itself.</li>
+                        <li>Type <code>/exit</code> and close Terminal. You never need it again: the app is the icon in the menu bar, and it runs Claude Code by itself in the background.</li>
                     </ol>
                     <p class="font-inter text-sm opacity-70 mt-4">A free Claude account is not enough: Claude Code needs Pro or Max. If months later the app says Claude failed, the login has probably expired: open Terminal, run <code>claude</code>, log in again, <code>/exit</code>.</p>
                 </div>
@@ -375,7 +376,7 @@ First brief: a job interview. Use the CV and cover letters attached for profile,
             <h3 class="font-bold text-3xl font-syne mb-3">During the call</h3>
             <ul class="prose-copy list-disc pl-6 space-y-2">
                 <li><strong>Start listening</strong> with a brief saved: the coach starts too. The menu shows the current brief, the language, and what Claude is doing (“Claude: ready (2.4 s)” is the time of the last answer).</li>
-                <li>The <strong>language is fixed for the whole call</strong>, taken from the brief. “Automatic” in the Language menu detects it in the first seconds, per voice, and re-detects when a voice becomes uncertain; it costs 10–15 seconds of garbage at each switch, so leave it off unless the call really changes language.</li>
+                <li>The <strong>language is fixed for the whole call</strong>, taken from the brief; the <em>Lingua</em> menu only counts when no brief is saved. Both voices need the model of that language on the Mac (step B). Leave <em>Automatica</em> off: it does not work reliably yet.</li>
                 <li>Cards appear and fade by themselves. Say what you want; the next turn gives the coach fresh context.</li>
                 <li><strong>Stop listening</strong> when you hang up. Transcripts are in <code>~/CallCopilot/transcripts</code>, the log in <code>~/CallCopilot/logs/app.log</code>, briefs in <code>~/CallCopilot/briefs</code>. Delete whatever you want: they are plain text files.</li>
             </ul>
@@ -435,7 +436,7 @@ First brief: a job interview. Use the CV and cover letters attached for profile,
             </details>
             <details class="border-b-2 border-brand-text/30 pb-4">
                 <summary class="flex justify-between items-center font-bold text-xl md:text-2xl font-syne py-2">The menu says “Model Italiano not downloaded”. <i data-lucide="chevron-down" class="w-6 h-6 chev transition-transform shrink-0"></i></summary>
-                <p class="prose-copy mt-2">System Settings → Keyboard → Dictation → Languages → Edit → add the language. macOS downloads the model in the background; then <strong>Retry</strong> in the app's menu.</p>
+                <p class="prose-copy mt-2">The language is in the Dictation list but its model is not on the Mac yet: the grey text under the Dictation switch says it “will be downloaded later”. Force it from <strong>Accessibility → Voice Control</strong> (step B of the setup explains it), then <strong>Riprova</strong> in the app's menu, or quit and reopen the app.</p>
             </details>
             <details class="border-b-2 border-brand-text/30 pb-4">
                 <summary class="flex justify-between items-center font-bold text-xl md:text-2xl font-syne py-2">“Claude Code not found.” <i data-lucide="chevron-down" class="w-6 h-6 chev transition-transform shrink-0"></i></summary>
@@ -443,7 +444,15 @@ First brief: a job interview. Use the CV and cover letters attached for profile,
             </details>
             <details id="faq-screen-recording" class="border-b-2 border-brand-text/30 pb-4">
                 <summary class="flex justify-between items-center font-bold text-xl md:text-2xl font-syne py-2">Screen Recording is on, but the menu says “Solo microfono” (mic only). <i data-lucide="chevron-down" class="w-6 h-6 chev transition-transform shrink-0"></i></summary>
-                <p class="prose-copy mt-2">macOS saved that permission for a different copy of the app (an earlier build), so the switch is on but does not count. The app keeps going with your microphone only, clears the stale permission itself and shows the macOS dialog again: choose “Open System Settings”, enable CallCopilot, Esci, reopen. Expect this after every update for now: the builds are not signed with an Apple certificate, so macOS treats each one as a new app. If the dialog does not come back, quit the app, open Terminal, paste <code>tccutil reset ScreenCapture it.callcopilot.app</code>, press Enter, then reopen and Avvia ascolto. The exact reason is in <code>~/CallCopilot/logs/app.log</code> (menu → Apri cartella dati → logs).</p>
+                <p class="prose-copy mt-2">macOS saved that permission for a different copy of the app (an earlier build), so the switch is on but does not count. The app keeps going with your microphone only, clears the stale permission itself and shows the macOS dialog again: choose “Open System Settings”, enable CallCopilot, Esci, reopen. It can happen after an update: the builds are not signed with an Apple certificate, so macOS may treat the new one as a new app. If the dialog does not come back, quit the app, open Terminal, paste <code>tccutil reset ScreenCapture it.callcopilot.app</code>, press Enter, then reopen and Avvia ascolto. The exact reason is in <code>~/CallCopilot/logs/app.log</code> (menu → Apri cartella dati → logs).</p>
+            </details>
+            <details class="border-b-2 border-brand-text/30 pb-4">
+                <summary class="flex justify-between items-center font-bold text-xl md:text-2xl font-syne py-2">The dark strip does not show up in screenshots. <i data-lucide="chevron-down" class="w-6 h-6 chev transition-transform shrink-0"></i></summary>
+                <p class="prose-copy mt-2">By design. The strip is marked as excluded from screen capture, so the people you share your screen with on Meet never see it; macOS screenshots skip it for the same reason. To show it to someone, take a photo with your phone.</p>
+            </details>
+            <details class="border-b-2 border-brand-text/30 pb-4">
+                <summary class="flex justify-between items-center font-bold text-xl md:text-2xl font-syne py-2">Which microphone does it use? <i data-lucide="chevron-down" class="w-6 h-6 chev transition-transform shrink-0"></i></summary>
+                <p class="prose-copy mt-2">The Mac's current input device (System Settings → Sound → Input). With Bluetooth headphones connected, that is usually their microphone, which is fine. The log line “Microfono attivo: …” names the device in use.</p>
             </details>
             <details class="border-b-2 border-brand-text/30 pb-4">
                 <summary class="flex justify-between items-center font-bold text-xl md:text-2xl font-syne py-2">Does it work with Zoom, Teams, WhatsApp, the phone? <i data-lucide="chevron-down" class="w-6 h-6 chev transition-transform shrink-0"></i></summary>
