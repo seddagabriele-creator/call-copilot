@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Call Copilot vs Cluely, Parakeet AI and Final Round AI: a free, local alternative</title>
+    <meta name="description" content="How Call Copilot compares with Cluely, Parakeet AI, Final Round AI and the other real-time interview copilots: where your audio goes, what it costs, what it knows about you, who can see the card.">
+    <link rel="canonical" href="https://call-copilot-ten.vercel.app/compare">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <meta name="robots" content="index, follow">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Call Copilot">
+    <meta property="og:title" content="Call Copilot vs Cluely, Parakeet AI and Final Round AI: a free, local alternative">
+    <meta property="og:description" content="How Call Copilot compares with Cluely, Parakeet AI, Final Round AI and the other real-time interview copilots: where your audio goes, what it costs, what it knows about you, who can see the card.">
+    <meta property="og:url" content="https://call-copilot-ten.vercel.app/compare">
+    <meta property="og:image" content="https://call-copilot-ten.vercel.app/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Call Copilot vs Cluely, Parakeet AI and Final Round AI: a free, local alternative">
+    <meta name="twitter:description" content="How Call Copilot compares with Cluely, Parakeet AI, Final Round AI and the other real-time interview copilots: where your audio goes, what it costs, what it knows about you, who can see the card.">
+    <meta name="twitter:image" content="https://call-copilot-ten.vercel.app/og.png">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Call Copilot undetectable?", "acceptedAnswer": {"@type": "Answer", "text": "No, and it does not try to be. The card is excluded from screen capture, so it does not show when you share your screen, but the app asks you to tell the people on the call that you use an assistant with transcription. In Europe that is the law."}}, {"@type": "Question", "name": "Is using an AI copilot in a job interview allowed?", "acceptedAnswer": {"@type": "Answer", "text": "It depends on the employer: many prohibit AI assistance in interviews and some screen for it. Sales calls and internal meetings are a different matter. Call Copilot is a coach that keeps your own brief in front of you; the answers are still yours to give."}}, {"@type": "Question", "name": "Why is it free?", "acceptedAnswer": {"@type": "Answer", "text": "It is a side project, written with Claude, by someone who needed it. It costs nothing to run because it uses the Claude subscription you already pay for, through Claude Code, and Apple's on-device speech models for the transcription."}}]}</script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Syne:wght@400;500;600;700;800&family=Titan+One&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'brand-bg': '#f4f1ea',
+                        'brand-text': '#ea4c2a',
+                        'brand-blue': '#2d76b1',
+                        'brand-ink': '#1b1a17',
+                    },
+                    fontFamily: {
+                        'titan': ['"Titan One"', 'cursive'],
+                        'syne': ['"Syne"', 'sans-serif'],
+                        'inter': ['"Inter"', 'sans-serif'],
+                    },
+                    animation: {
+                        'marquee': 'marquee 25s linear infinite',
+                        'bounce-slow': 'bounce 3s infinite',
+                    },
+                    keyframes: {
+                        marquee: {
+                            '0%': { transform: 'translateX(0%)' },
+                            '100%': { transform: 'translateX(-100%)' },
+                        },
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { background-color: #f4f1ea; color: #ea4c2a; font-family: 'Syne', sans-serif; overflow-x: hidden; }
+        ::selection { background-color: #ea4c2a; color: #f4f1ea; }
+        ::-webkit-scrollbar { display: none; }
+        .prose-copy { font-family: 'Inter', sans-serif; font-size: 1.125rem; line-height: 1.7; opacity: 0.9; }
+        .prose-copy strong { font-weight: 600; }
+        code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+        .cmd { background: rgba(234, 76, 42, 0.06); border: 2px solid rgba(234, 76, 42, 0.35); border-radius: 1rem; padding: 1rem 1.25rem; font-size: 0.95rem; overflow-x: auto; white-space: pre; position: relative; }
+        .kbd { font-family: 'Inter', sans-serif; font-weight: 600; background: rgba(234, 76, 42, 0.08); border: 1px solid rgba(234, 76, 42, 0.35); border-radius: 0.4rem; padding: 0.05rem 0.45rem; white-space: nowrap; }
+        details > summary { list-style: none; cursor: pointer; }
+        details > summary::-webkit-details-marker { display: none; }
+        details[open] .chev { transform: rotate(180deg); }
+        .step-num { font-family: 'Titan One', cursive; font-size: 2.25rem; line-height: 1; }
+    </style>
+</head>
+<body class="antialiased">
+    <nav class="fixed top-0 w-full z-50 px-6 py-4 flex justify-between items-center bg-[#f4f1ea]/90 backdrop-blur-sm">
+        <a href="/" class="font-bold text-xl tracking-tighter hover:opacity-80 font-syne">CALL COPILOT</a>
+        <div class="hidden md:flex gap-8 font-bold text-sm uppercase tracking-wide font-syne">
+            <a href="/#how" class="hover:opacity-70 transition-opacity">How it works</a>
+            <a href="/#download" class="hover:opacity-70 transition-opacity">Download</a>
+            <a href="/#setup" class="hover:opacity-70 transition-opacity">Setup</a>
+            <a href="/#brief" class="hover:opacity-70 transition-opacity">The brief</a>
+            <a href="/#faq" class="hover:opacity-70 transition-opacity">FAQ</a>
+            <a href="/compare" class="underline decoration-4 underline-offset-4">Compare</a>
+        </div>
+        <a href="/" class="md:hidden font-bold text-sm uppercase font-syne">Home</a>
+    </nav>
+
+    <main class="pt-32 pb-24 px-6 md:px-12 max-w-5xl mx-auto">
+        <p class="font-syne font-bold uppercase tracking-wide text-sm opacity-70 mb-4">Compared, as of October 2026</p>
+        <h1 class="font-titan text-4xl md:text-6xl leading-tight mb-8">Call Copilot vs Cluely, Parakeet AI and Final Round AI</h1>
+        <p class="prose-copy max-w-3xl mb-6">Real-time interview copilots are a crowded category: an app listens to the call and feeds you answers. Cluely, Parakeet AI, Final Round AI, Sensei AI, LockedIn AI and others are products with teams, plans and support. Call Copilot is a free, open-source side project for macOS. Same idea, different choices. Here they are, so you can pick what fits you.</p>
+        <p class="prose-copy max-w-3xl mb-14 text-base opacity-80">What follows about the other tools comes from their public pages and third-party reviews at the time of writing. They change often; check their sites before deciding.</p>
+
+        <div class="overflow-x-auto -mx-6 px-6">
+            <table class="w-full min-w-[720px] text-left">
+                <thead>
+                    <tr class="align-bottom">
+                        <th class="py-3 pr-4 font-syne font-bold uppercase text-sm tracking-wide w-1/5"></th>
+                        <th class="py-3 pr-4 font-titan text-2xl md:text-3xl w-2/5">Call Copilot</th>
+                        <th class="py-3 font-syne font-bold text-lg md:text-xl w-2/5 opacity-80">Cluely, Parakeet AI, Final Round AI and similar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="border-t-2 border-brand-text/20 align-top">
+                        <th scope="row" class="py-4 pr-4 text-left font-syne font-bold">Where your audio goes</th>
+                        <td class="py-4 pr-4 prose-copy !text-base">Nowhere. Transcription runs on your Mac with Apple&#x27;s on-device speech models; audio is never written to disk. Only text lines go to Claude, through your own account.</td>
+                        <td class="py-4 prose-copy !text-base opacity-80">To the vendor&#x27;s servers: the call is streamed to their cloud for transcription and answers.</td>
+                    </tr>
+                    <tr class="border-t-2 border-brand-text/20 align-top">
+                        <th scope="row" class="py-4 pr-4 text-left font-syne font-bold">What it costs</th>
+                        <td class="py-4 pr-4 prose-copy !text-base">Nothing on top of a Claude Pro or Max plan, which it uses through Claude Code. No API keys, no credits.</td>
+                        <td class="py-4 prose-copy !text-base opacity-80">A monthly or yearly plan, often with credits per session or per call; some charge more for the “invisible” mode.</td>
+                    </tr>
+                    <tr class="border-t-2 border-brand-text/20 align-top">
+                        <th scope="row" class="py-4 pr-4 text-left font-syne font-bold">What it knows about you</th>
+                        <td class="py-4 pr-4 prose-copy !text-base">A brief you wrote for that call: your numbers, your stories, likely questions with your answers, things not to say. Lines it improvises are marked, so you know what comes from the brief and what does not.</td>
+                        <td class="py-4 prose-copy !text-base opacity-80">Your uploaded CV and documents, plus the model&#x27;s general knowledge.</td>
+                    </tr>
+                    <tr class="border-t-2 border-brand-text/20 align-top">
+                        <th scope="row" class="py-4 pr-4 text-left font-syne font-bold">What you see</th>
+                        <td class="py-4 pr-4 prose-copy !text-base">The question that was just asked, and full sentences you can say as they are, in the language of the call. They stay until you have said them or the topic changes.</td>
+                        <td class="py-4 prose-copy !text-base opacity-80">Varies: structured guidance, suggested answers, sometimes long text to read while the other side waits.</td>
+                    </tr>
+                    <tr class="border-t-2 border-brand-text/20 align-top">
+                        <th scope="row" class="py-4 pr-4 text-left font-syne font-bold">Who can see it</th>
+                        <td class="py-4 pr-4 prose-copy !text-base">The card is excluded from screen capture. The app still tells you to tell the other side you use an assistant: it is fair, and in the EU it is the law.</td>
+                        <td class="py-4 prose-copy !text-base opacity-80">Marketed as “undetectable” or “stealth”; third-party reviews disagree on how well that holds.</td>
+                    </tr>
+                    <tr class="border-t-2 border-brand-text/20 align-top">
+                        <th scope="row" class="py-4 pr-4 text-left font-syne font-bold">Platforms</th>
+                        <td class="py-4 pr-4 prose-copy !text-base">macOS 14 or newer, Apple Silicon.</td>
+                        <td class="py-4 prose-copy !text-base opacity-80">Mostly Windows and macOS; some run in the browser.</td>
+                    </tr>
+                    <tr class="border-t-2 border-brand-text/20 align-top">
+                        <th scope="row" class="py-4 pr-4 text-left font-syne font-bold">Coding interviews, screen reading</th>
+                        <td class="py-4 pr-4 prose-copy !text-base">No.</td>
+                        <td class="py-4 prose-copy !text-base opacity-80">Some do: screen capture, code answers.</td>
+                    </tr>
+                    <tr class="border-t-2 border-brand-text/20 align-top">
+                        <th scope="row" class="py-4 pr-4 text-left font-syne font-bold">Source code</th>
+                        <td class="py-4 pr-4 prose-copy !text-base">Open source, on GitHub.</td>
+                        <td class="py-4 prose-copy !text-base opacity-80">Closed.</td>
+                    </tr>
+                    <tr class="border-t-2 border-brand-text/20 align-top">
+                        <th scope="row" class="py-4 pr-4 text-left font-syne font-bold">Support</th>
+                        <td class="py-4 pr-4 prose-copy !text-base">None: a FAQ page and a log file.</td>
+                        <td class="py-4 prose-copy !text-base opacity-80">Support teams, onboarding, refunds.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h2 class="font-titan text-3xl md:text-5xl mt-20 mb-6">The three you will meet first</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="border-2 border-brand-text rounded-[1.5rem] p-6">
+                <h3 class="font-syne font-bold text-2xl mb-3">Cluely</h3>
+                <p class="prose-copy !text-base">A desktop overlay that listens to your audio and watches your screen, then feeds answers through a window meant to stay out of screen shares. Broad scope: interviews, meetings, sales, exams. Paid plans; the “undetectable” tier costs more. Reviews report a data breach in 2025. Pick it if you want screen reading and Windows.</p>
+            </div>
+            <div class="border-2 border-brand-text rounded-[1.5rem] p-6">
+                <h3 class="font-syne font-bold text-2xl mb-3">Parakeet AI</h3>
+                <p class="prose-copy !text-base">A live assistant for interviews, sales calls and client meetings, with uploaded CV and documents, a question bank, mock interviews and coding support, in many languages. Paid, credit-based plans. User reviews mention generic answers and lag. Pick it if you want one tool for practice and live use, on Windows too.</p>
+            </div>
+            <div class="border-2 border-brand-text rounded-[1.5rem] p-6">
+                <h3 class="font-syne font-bold text-2xl mb-3">Final Round AI</h3>
+                <p class="prose-copy !text-base">Interview-focused: a desktop app that listens to the interviewer and gives structured response guidance in real time, plus a suite for resumes and practice. Paid monthly or yearly, with no free live sessions. Pick it if interviews are the only use and you want a polished product with support.</p>
+            </div>
+        </div>
+
+        <h2 class="font-titan text-3xl md:text-5xl mt-20 mb-6">When to pick them instead</h2>
+        <ul class="prose-copy max-w-3xl space-y-3 list-disc pl-6">
+            <li>You are on <strong>Windows</strong>, or on an Intel Mac. Call Copilot needs Apple Silicon.</li>
+            <li>You need <strong>coding interviews</strong> solved from the screen. Call Copilot only listens.</li>
+            <li>You do not have a <strong>Claude Pro or Max</strong> subscription and do not want one.</li>
+            <li>You want <strong>someone to call</strong> when it breaks. Here there is a FAQ and a log file.</li>
+        </ul>
+
+        <h2 class="font-titan text-3xl md:text-5xl mt-20 mb-6">When to pick Call Copilot</h2>
+        <ul class="prose-copy max-w-3xl space-y-3 list-disc pl-6">
+            <li>You do not want your calls, or your interviewer's voice, on a third party's servers.</li>
+            <li>You already pay for Claude and do not want another subscription.</li>
+            <li>You prefer a <strong>brief you wrote</strong> (your numbers, your stories, in your words) over answers generated from a CV.</li>
+            <li>You want full sentences to say, not guidance to read, and you want them to stay on screen while you answer.</li>
+            <li>You like being able to read the code.</li>
+        </ul>
+
+        <div class="flex flex-wrap gap-4 mt-14">
+            <a href="https://github.com/seddagabriele-creator/call-copilot/releases/download/latest/CallCopilot.zip" class="inline-flex items-center gap-2 bg-brand-text text-brand-bg border-2 border-brand-text px-6 py-3 rounded-full font-bold text-sm hover:scale-105 transition-all uppercase font-syne">
+                <i data-lucide="download" class="w-4 h-4"></i> Download for Mac
+            </a>
+            <a href="/#how" class="inline-flex items-center gap-2 border-2 border-brand-text px-6 py-3 rounded-full font-bold text-sm hover:bg-brand-text hover:text-brand-bg transition-all uppercase font-syne">
+                How it works
+            </a>
+        </div>
+
+        <h2 class="font-titan text-3xl md:text-5xl mt-20 mb-8">Questions people ask</h2>
+        <div class="space-y-4">
+            <details class="border-b-2 border-brand-text/30 pb-4">
+                <summary class="flex justify-between items-center font-bold text-xl md:text-2xl font-syne py-2">Is Call Copilot undetectable? <i data-lucide="chevron-down" class="w-6 h-6 chev transition-transform shrink-0"></i></summary>
+                <p class="prose-copy mt-2">No, and it does not try to be. The card is excluded from screen capture, so it does not show when you share your screen, but the app asks you to tell the people on the call that you use an assistant with transcription. In Europe that is the law.</p>
+            </details>
+            <details class="border-b-2 border-brand-text/30 pb-4">
+                <summary class="flex justify-between items-center font-bold text-xl md:text-2xl font-syne py-2">Is using an AI copilot in a job interview allowed? <i data-lucide="chevron-down" class="w-6 h-6 chev transition-transform shrink-0"></i></summary>
+                <p class="prose-copy mt-2">It depends on the employer: many prohibit AI assistance in interviews and some screen for it. Sales calls and internal meetings are a different matter. Call Copilot is a coach that keeps your own brief in front of you; the answers are still yours to give.</p>
+            </details>
+            <details class="border-b-2 border-brand-text/30 pb-4">
+                <summary class="flex justify-between items-center font-bold text-xl md:text-2xl font-syne py-2">Why is it free? <i data-lucide="chevron-down" class="w-6 h-6 chev transition-transform shrink-0"></i></summary>
+                <p class="prose-copy mt-2">It is a side project, written with Claude, by someone who needed it. It costs nothing to run because it uses the Claude subscription you already pay for, through Claude Code, and Apple&#x27;s on-device speech models for the transcription.</p>
+            </details>
+        </div>
+    </main>
+
+    <footer class="py-16 px-6 md:px-12 bg-brand-text text-brand-bg">
+        <div class="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-6 font-syne text-lg">
+            <a href="/" class="hover:underline decoration-4 underline-offset-4">← Call Copilot</a>
+            <p class="font-inter opacity-80 text-base">Made by <a href="https://gabrielesedda.com" class="underline">Gabriele Sedda</a>, written with Claude. Free and open source.</p>
+        </div>
+    </footer>
+
+    <script>lucide.createIcons();</script>
+</body>
+</html>

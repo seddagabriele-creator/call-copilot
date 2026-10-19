@@ -1,5 +1,7 @@
 # Call Copilot
 
+**English:** Call Copilot is a free, open-source macOS app: a silent AI coach for job interviews, sales calls and the meetings that matter. It transcribes both sides of a call on-device (your mic, their audio), follows a brief you wrote before the call, and shows above your webcam what was asked and the sentences to say now, in your words. Coaching runs on your own Claude subscription through Claude Code: no API keys, no extra services, no audio leaving the Mac. Site, download and setup guide: **https://call-copilot-ten.vercel.app**. The rest of this README is in Italian.
+
 Sito, download e istruzioni (in inglese): **https://call-copilot-ten.vercel.app** (sorgente in `site/`, servito da Vercel).
 
 Assistente silenzioso per le chiamate su Mac. Ascolta te e il tuo interlocutore (Google Meet, telefono, qualsiasi cosa passi dall'audio del Mac), confronta quello che viene detto con un brief preparato prima della chiamata e mostra sopra la webcam **un suggerimento alla volta**: cosa manca, quando cambiare tema, una frase pronta, un'obiezione da non lasciar cadere, una domanda da fare.

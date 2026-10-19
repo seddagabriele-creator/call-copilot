@@ -3,8 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Call Copilot — a silent coach for the calls that matter</title>
-    <meta name="description" content="Call Copilot listens to both sides of your Google Meet or phone call, compares it with a brief you prepared, and shows a card above your webcam: what to say now, a ready phrase, a warning. Runs on your Mac with your Claude subscription.">
+    <title>Call Copilot — free, local AI copilot for job interviews and sales calls on Mac</title>
+    <meta name="description" content="A silent AI coach for Google Meet and phone calls on your Mac. It transcribes locally, follows a brief you wrote, and shows what to say above your webcam. Free, open source, on your Claude plan.">
+    <link rel="canonical" href="https://call-copilot-ten.vercel.app/">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <meta name="robots" content="index, follow">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Call Copilot">
+    <meta property="og:title" content="Call Copilot — a silent AI coach for job interviews and sales calls">
+    <meta property="og:description" content="A silent AI coach for Google Meet and phone calls on your Mac. It transcribes locally, follows a brief you wrote, and shows what to say above your webcam. Free, open source, on your Claude plan.">
+    <meta property="og:url" content="https://call-copilot-ten.vercel.app/">
+    <meta property="og:image" content="https://call-copilot-ten.vercel.app/og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Call Copilot — a silent AI coach for job interviews and sales calls">
+    <meta name="twitter:description" content="A silent AI coach for Google Meet and phone calls on your Mac. It transcribes locally, follows a brief you wrote, and shows what to say above your webcam. Free, open source, on your Claude plan.">
+    <meta name="twitter:image" content="https://call-copilot-ten.vercel.app/og.png">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Call Copilot", "applicationCategory": "BusinessApplication", "operatingSystem": "macOS 14 or later (Apple Silicon)", "description": "A silent AI coach for Google Meet and phone calls on your Mac. It transcribes locally, follows a brief you wrote, and shows what to say above your webcam. Free, open source, on your Claude plan.", "url": "https://call-copilot-ten.vercel.app/", "image": "https://call-copilot-ten.vercel.app/og.png", "downloadUrl": "https://github.com/seddagabriele-creator/call-copilot/releases/tag/latest", "softwareHelp": {"@type": "CreativeWork", "url": "https://call-copilot-ten.vercel.app/#setup"}, "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Gabriele Sedda", "url": "https://gabrielesedda.com"}, "keywords": "AI interview copilot, real-time interview assistant, sales call assistant, AI meeting coach, local transcription, Claude Code, macOS"}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What does Call Copilot cost?", "acceptedAnswer": {"@type": "Answer", "text": "Nothing on top of a Claude Pro or Max subscription. The app runs Claude Code on your Mac with your own login: no API keys, no credits, no extra service. The app itself is free and open source."}}, {"@type": "Question", "name": "Does my call audio leave my Mac?", "acceptedAnswer": {"@type": "Answer", "text": "No. Transcription runs on the Mac with Apple's on-device speech models, and audio is never written to disk. Only the text lines go to Claude, through your own account."}}, {"@type": "Question", "name": "Which calls does it work with?", "acceptedAnswer": {"@type": "Answer", "text": "Anything whose audio plays through the Mac: Google Meet, Zoom, Teams, WhatsApp desktop, FaceTime, a phone call through Continuity. Your voice comes from the microphone, theirs from the system audio, so it always knows who said what."}}, {"@type": "Question", "name": "Does it work on Intel Macs or Windows?", "acceptedAnswer": {"@type": "Answer", "text": "No. It needs macOS 14 or newer on Apple Silicon, because the on-device speech models and the audio capture it uses are Apple's."}}, {"@type": "Question", "name": "Can the other people see the card?", "acceptedAnswer": {"@type": "Answer", "text": "The card is excluded from screen capture, so it does not appear when you share your screen. Still, tell the people on the call that you use an assistant with transcription: it is fair, and in Europe it is the law."}}, {"@type": "Question", "name": "Can I use ChatGPT or Gemini instead of Claude?", "acceptedAnswer": {"@type": "Answer", "text": "Not yet. The live coaching runs through Claude Code with your Claude subscription. The brief, though, you can write in any chat and paste into the app."}}]}</script>
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -71,6 +88,7 @@
             <a href="#brief" class="hover:opacity-70 transition-opacity">The brief</a>
             <a href="#usecases" class="hover:opacity-70 transition-opacity">Use cases</a>
             <a href="#faq" class="hover:opacity-70 transition-opacity">FAQ</a>
+            <a href="/compare" class="hover:opacity-70 transition-opacity">Compare</a>
         </div>
 
         <div class="hidden lg:block">
@@ -92,6 +110,7 @@
         <a href="#brief" class="hover:opacity-70" onclick="closeMenu()">The brief</a>
         <a href="#usecases" class="hover:opacity-70" onclick="closeMenu()">Use cases</a>
         <a href="#faq" class="hover:opacity-70" onclick="closeMenu()">FAQ</a>
+        <a href="/compare" class="hover:opacity-70">Compare</a>
     </div>
 
     <!-- HERO -->
@@ -109,9 +128,9 @@
 
         <div class="max-w-3xl mx-auto mt-12 md:mt-16 relative z-10 px-4">
             <p class="font-bold text-2xl md:text-4xl leading-tight font-syne">
-                A silent coach for the calls that matter.
+                A silent AI coach for job interviews, sales calls and the meetings that matter.
                 <span class="block mt-6 font-inter font-normal text-lg md:text-xl opacity-80 max-w-2xl mx-auto leading-relaxed">
-                    It listens to both sides of your Google Meet or phone call, compares what is being said with a brief you prepared, and shows a small card above your webcam: <strong>the three things to say now</strong>, a ready phrase, a warning. Nothing to click during the call. When all is well, it shows nothing.
+                    It listens to both sides of your Google Meet or phone call, compares what is being said with a brief you prepared, and shows a small card above your webcam: <strong>what was asked, and the sentences to say now</strong>, in your words. Nothing to click during the call. When all is well, it shows nothing. Transcription stays on your Mac; the coaching runs on your own Claude plan.
                 </span>
             </p>
             <div class="flex flex-wrap justify-center gap-4 mt-10">
@@ -187,7 +206,7 @@
     <!-- DOWNLOAD -->
     <section id="download" class="py-24 px-6 md:px-12 max-w-7xl mx-auto">
         <h2 class="font-titan text-5xl md:text-7xl mb-6 border-b-4 border-brand-text inline-block pb-2">DOWNLOAD.</h2>
-        <p class="prose-copy max-w-3xl mb-12">Every change is built automatically on GitHub and published as a zip. The app is not signed with an Apple certificate (that costs 99 $ a year and this is a tool for friends), so macOS makes you confirm with a right-click the first time you open each download, and may ask for Screen Recording again after an update.</p>
+        <p class="prose-copy max-w-3xl mb-12">Every change is built automatically on GitHub and published as a zip. The app is not signed with an Apple certificate (that costs 99 $ a year and this is a free side project), so macOS makes you confirm with a right-click the first time you open each download, and may ask for Screen Recording again after an update.</p>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl">
             <div class="bg-brand-text text-brand-bg p-8 rounded-[2rem] transform -rotate-1 shadow-xl">
@@ -463,7 +482,7 @@ First brief: a job interview. Use the CV and cover letters attached for profile,
                 <p class="prose-copy mt-2">No. Apple Silicon and macOS 14 or newer only: the build is arm64 and the transcription uses Apple's frameworks.</p>
             </details>
             <details class="border-b-2 border-brand-text/30 pb-4">
-                <summary class="flex justify-between items-center font-bold text-xl md:text-2xl font-syne py-2">What does it cost me? <i data-lucide="chevron-down" class="w-6 h-6 chev transition-transform shrink-0"></i></summary>
+                <summary class="flex justify-between items-center font-bold text-xl md:text-2xl font-syne py-2">What does it cost me, and how does it compare with Cluely or Parakeet AI? <i data-lucide="chevron-down" class="w-6 h-6 chev transition-transform shrink-0"></i></summary>
                 <p class="prose-copy mt-2">Nothing beyond your Claude subscription. An hour of call is about eighty small requests to Sonnet, less than an hour of coding with Claude Code. The brief is one request to Opus.</p>
             </details>
             <details class="border-b-2 border-brand-text/30 pb-4">
@@ -515,7 +534,7 @@ First brief: a job interview. Use the CV and cover letters attached for profile,
                     <i data-lucide="download" class="w-6 h-6"></i> Download for Mac
                 </a>
                 <p class="font-inter opacity-80 max-w-xs text-center md:text-right text-lg">
-                    Made by Gabriele Sedda, written with Claude.<br>Free, for friends. No tracking on this page, no support line: the FAQ is all there is.
+                    Made by Gabriele Sedda, written with Claude.<br>Free and open source. No tracking on this page, no support line: the FAQ is all there is.
                 </p>
             </div>
         </div>
