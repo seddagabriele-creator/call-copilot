@@ -13,6 +13,19 @@ cp Packaging/Info.plist "$APP/Contents/Info.plist"
 # Prompt e template: l'app li legge dal bundle (vedi Resources.swift).
 cp -R prompts "$APP/Contents/Resources/prompts"
 cp -R docs/briefs "$APP/Contents/Resources/briefs"
+# Font del marchio (Titan One, licenza OFL in Resources/fonts) e icona dell'app.
+cp -R Resources/fonts "$APP/Contents/Resources/fonts"
+if [ -f Packaging/AppIcon.png ] && command -v iconutil >/dev/null; then
+  ICONSET=build/AppIcon.iconset
+  rm -rf "$ICONSET"
+  mkdir -p "$ICONSET"
+  for size in 16 32 128 256 512; do
+    sips -z "$size" "$size" Packaging/AppIcon.png --out "$ICONSET/icon_${size}x${size}.png" >/dev/null
+    double=$((size * 2))
+    sips -z "$double" "$double" Packaging/AppIcon.png --out "$ICONSET/icon_${size}x${size}@2x.png" >/dev/null
+  done
+  iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
+fi
 
 # Firma ad hoc con un requisito designato stabile: solo l'identificatore del bundle.
 # È questo requisito che macOS salva quando concedi un permesso (Registrazione

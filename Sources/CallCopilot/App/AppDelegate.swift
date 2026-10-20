@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var debriefWindow: DebriefWindowController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        Theme.registerFonts()
         MainMenu.install()
         let overlay = OverlayPanel()
         self.overlay = overlay

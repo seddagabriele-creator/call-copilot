@@ -8,10 +8,12 @@ final class OverlayModel: ObservableObject {
 }
 
 /// La scheda del coach sopra la webcam e, se attivo, le ultime battute di ciascuna voce.
+/// Crema, inchiostro e arancione come il sito: si legge sopra qualunque finestra.
 struct OverlayView: View {
     @ObservedObject var model: OverlayModel
 
     private var isEmpty: Bool { model.card == nil && !model.showTranscript }
+    private var border: Color { model.card?.kind == .attenzione ? Theme.red : Theme.orange }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -20,27 +22,32 @@ struct OverlayView: View {
             }
             if model.showTranscript {
                 VStack(alignment: .leading, spacing: 3) {
-                    row(label: Speaker.them.label, text: model.them, color: Color(red: 0.55, green: 0.85, blue: 1.0))
-                    row(label: Speaker.me.label, text: model.me, color: .white)
+                    row(label: Speaker.them.label, text: model.them, color: Theme.blue)
+                    row(label: Speaker.me.label, text: model.me, color: Theme.orange)
                 }
             }
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
         .frame(width: Config.overlayWidth, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.black.opacity(0.72)))
+        .background(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(Theme.cream.opacity(0.97))
+                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(border, lineWidth: 2.5))
+                .shadow(color: Color.black.opacity(0.22), radius: 16, y: 6)
+        )
         .opacity(isEmpty ? 0 : 1)
     }
 
     private func row(label: String, text: String, color: Color) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(label)
-                .font(.system(size: 10, weight: .semibold))
-                .foregroundColor(color.opacity(0.6))
-                .frame(width: 34, alignment: .leading)
+                .font(Theme.body(10, weight: .bold))
+                .foregroundColor(color)
+                .frame(width: 36, alignment: .leading)
             Text(text.isEmpty ? "…" : text)
-                .font(.system(size: 12, weight: .regular))
-                .foregroundColor(color.opacity(0.85))
+                .font(Theme.body(12))
+                .foregroundColor(Theme.ink.opacity(0.75))
                 .lineLimit(1)
                 .truncationMode(.head)
         }
@@ -50,62 +57,52 @@ struct OverlayView: View {
 struct CardView: View {
     let card: Card
 
-    /// Righe improvvisate (segnate "~" dal modello): tonde, corsive, color pesca.
-    private let improvisedColor = Color(red: 1.0, green: 0.82, blue: 0.6)
-    /// Il blocco LORO (cosa hanno chiesto) ha lo stesso azzurro della loro riga di trascrizione.
-    private let themColor = Color(red: 0.55, green: 0.85, blue: 1.0)
-
-    private var color: Color {
+    private var accent: Color {
         switch card.kind {
-        case .ricorda: return .white
-        case .cambia: return Color(red: 1.0, green: 0.85, blue: 0.35)
-        case .frase: return Color(red: 0.8, green: 0.65, blue: 1.0)
-        case .attenzione: return Color(red: 1.0, green: 0.45, blue: 0.4)
-        case .chiedi: return Color(red: 0.55, green: 0.85, blue: 1.0)
+        case .ricorda, .frase: return Theme.orange
+        case .cambia, .chiedi: return Theme.blue
+        case .attenzione: return Theme.red
         }
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 5) {
+        VStack(alignment: .leading, spacing: 6) {
             if !card.ask.isEmpty {
-                Text(Speaker.them.label.uppercased())
-                    .font(.system(size: 10, weight: .bold))
-                    .tracking(1)
-                    .foregroundColor(themColor.opacity(0.8))
+                label(Speaker.them.label, color: Theme.blue)
                 ForEach(Array(card.ask.enumerated()), id: \.offset) { _, line in
                     Text(line)
-                        .font(.system(size: 13, weight: .regular))
-                        .foregroundColor(themColor.opacity(0.95))
+                        .font(Theme.body(13.5, weight: .medium))
+                        .foregroundColor(Theme.blue)
                 }
                 Rectangle()
-                    .fill(Color.white.opacity(0.15))
+                    .fill(Theme.line)
                     .frame(height: 1)
-                    .padding(.vertical, 3)
+                    .padding(.vertical, 4)
             }
-            Text("\(Speaker.me.label.uppercased()) · \(card.title.uppercased())")
-                .font(.system(size: 10, weight: .bold))
-                .tracking(1)
-                .foregroundColor(color.opacity(0.8))
+            label("\(Speaker.me.label) · \(card.title)", color: accent)
             ForEach(Array(card.points.enumerated()), id: \.offset) { _, line in
-                HStack(alignment: .top, spacing: 6) {
-                    Text(line.improvised ? "~" : "•")
+                HStack(alignment: .top, spacing: 7) {
+                    Text(line.improvised ? "~" : "•").foregroundColor(accent)
                     Text(line.text)
                 }
-                .font(font(for: line))
-                .foregroundColor(line.improvised ? improvisedColor : color)
+                .font(line.improvised
+                      ? Font.system(size: 14.5, weight: .medium, design: .rounded).italic()
+                      : Theme.body(14.5, weight: .medium))
+                .foregroundColor(line.improvised ? Theme.orange : Theme.ink)
             }
             if let phrase = card.phrase {
                 Text("“\(phrase.text)”")
-                    .font(.system(size: 14, weight: .regular, design: phrase.improvised ? .rounded : .default).italic())
-                    .foregroundColor((phrase.improvised ? improvisedColor : color).opacity(0.9))
+                    .font(Font.system(size: 14, weight: .regular, design: phrase.improvised ? .rounded : .default).italic())
+                    .foregroundColor(phrase.improvised ? Theme.orange : Theme.ink.opacity(0.85))
             }
         }
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func font(for line: Card.Line) -> Font {
-        line.improvised
-            ? Font.system(size: 14, weight: .medium, design: .rounded).italic()
-            : Font.system(size: 14, weight: .medium)
+    private func label(_ text: String, color: Color) -> some View {
+        Text(text.uppercased())
+            .font(Theme.body(10, weight: .heavy))
+            .tracking(1.2)
+            .foregroundColor(color)
     }
 }

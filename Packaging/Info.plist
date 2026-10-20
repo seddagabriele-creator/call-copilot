@@ -6,6 +6,8 @@
 	<string>it</string>
 	<key>CFBundleExecutable</key>
 	<string>CallCopilot</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
 	<string>it.callcopilot.app</string>
 	<key>CFBundleName</key>
