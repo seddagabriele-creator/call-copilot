@@ -94,6 +94,14 @@ enum Config {
     /// Istruzioni sul sito, aperte dal menu quando c'è un avviso.
     static let helpURL = URL(string: "https://call-copilot-ten.vercel.app/#faq-screen-recording")!
 
+    // Debrief (fase 3)
+    /// Sotto questa durata, o senza turni dell'altra parte, niente debrief.
+    static let debriefMinSeconds: TimeInterval = 120
+    static let debriefMinUtterances = 6
+    static let claudeDebriefTimeoutSeconds: TimeInterval = 300
+    /// Risposte della chat sul debrief (Opus): più lente del coach in diretta.
+    static let claudeChatTimeoutSeconds: TimeInterval = 120
+
     // Dati
     static var dataDirectory: URL {
         FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("CallCopilot", isDirectory: true)

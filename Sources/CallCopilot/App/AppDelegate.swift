@@ -5,6 +5,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var overlay: OverlayPanel?
     private var statusBar: StatusBarController?
     private var briefWindow: BriefWindowController?
+    private var debriefWindow: DebriefWindowController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         MainMenu.install()
@@ -15,6 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         statusBar.onPrepareBrief = { [weak self] in self?.showBriefWindow() }
         statusBar.onToggleTranscript = { [weak overlay] show in overlay?.setShowTranscript(show) }
+        statusBar.onOpenDebrief = { [weak self] in self?.showDebriefWindow() }
 
         session.onPartial = { [weak overlay] speaker, text in
             DispatchQueue.main.async { overlay?.update(speaker: speaker, text: text) }
@@ -27,6 +29,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         session.onWarning = { [weak statusBar] warning in
             DispatchQueue.main.async { statusBar?.setWarning(warning) }
+        }
+        session.onDebriefStatus = { [weak statusBar] status in
+            DispatchQueue.main.async { statusBar?.setDebriefStatus(status, ready: false) }
+        }
+        session.onDebriefReady = { [weak self] debrief in
+            DispatchQueue.main.async {
+                self?.statusBar?.setDebriefStatus("Debrief pronto: apri", ready: true)
+                self?.showDebriefWindow(debrief)
+            }
         }
         session.onLanguageChange = { [weak self] name in
             DispatchQueue.main.async {
@@ -49,7 +60,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
-        session.stop()
+        session.stop(debrief: false)
     }
 
     @MainActor
@@ -60,5 +71,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             briefWindow = controller
         }
         briefWindow?.show()
+    }
+
+    /// Il debrief appena pronto si apre da solo; dal menu si riapre l'ultimo.
+    @MainActor
+    private func showDebriefWindow(_ debrief: Debrief? = nil) {
+        if debriefWindow == nil {
+            debriefWindow = DebriefWindowController()
+        }
+        debriefWindow?.show(debrief)
     }
 }

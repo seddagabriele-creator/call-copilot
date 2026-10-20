@@ -30,7 +30,7 @@ Durante la chiamata non si tocca niente. Parte quando si accende il microfono e 
 
 ## Stato
 
-Fase 1 (trascrizione delle due voci) e fase 2 (brief con Opus, coach con Sonnet, scheda sopra la webcam) scritte, in prova sul Mac. Le fasi successive sono in `docs/SPEC.md`.
+Fase 1 (trascrizione delle due voci), fase 2 (brief con Opus, coach con Sonnet, scheda sopra la webcam) e fase 3 (debrief a fine chiamata, con la chat sulla chiamata) scritte, in prova sul Mac. Le fasi successive sono in `docs/SPEC.md`.
 
 ## Il brief e il coach
 
@@ -40,7 +40,9 @@ Serve **Claude Code** sul Mac, con il login dell'abbonamento: `curl -fsSL https:
 2. **Avvia ascolto**: con un brief attivo parte anche il coach. La voce "Claude: …" nel menu dice cosa sta facendo e quanto ci mette a rispondere.
 3. Quando dall'altra parte fanno una domanda che tocca il brief, o quando manca qualcosa, sopra la webcam compare una scheda: in alto, con l'etichetta LORO, il succo di quello che ti hanno chiesto; sotto, con l'etichetta IO, da una a cinque frasi da dire così come sono (poche se la domanda era secca), che restano finché non le hai dette o il tema cambia. Se la domanda non è nel brief (a sorpresa, di ragionamento, sul CV), la scheda arriva lo stesso: le frasi improvvisate sono in corsivo color pesca, segnate con "~", da usare come traccia e non come fatti. Quando va tutto bene, niente.
 
-Senza brief attivo l'app trascrive e basta.
+4. **Ferma ascolto**: se la chiamata è durata almeno due minuti, Opus legge brief, trascrizione e schede e scrive il debrief (`~/CallCopilot/debriefs/`): com'è andata, domanda per domanda, cosa ha funzionato, cosa cambiare con la versione migliore, cosa del brief è rimasto fuori. Si apre da solo in una finestra; sotto c'è una casella per fare domande a Claude su quella chiamata, e un bottone che copia tutto e apre claude.ai per continuare lì. La trascrizione letterale è sempre in `~/CallCopilot/transcripts/`.
+
+Senza brief attivo l'app trascrive e basta (e il debrief lo dice).
 
 ## Provarlo (fase 1)
 

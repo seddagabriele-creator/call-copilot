@@ -19,6 +19,9 @@ final class ListeningSession {
     var onCoachStatus: ((String) -> Void)?
     /// Avviso non bloccante (es. audio di sistema assente); nil quando rientra.
     var onWarning: ((String?) -> Void)?
+    /// Il debrief a fine chiamata: stato per il menu, poi il debrief pronto.
+    var onDebriefStatus: ((String) -> Void)?
+    var onDebriefReady: ((Debrief) -> Void)?
 
     private(set) var state: State = .idle {
         didSet { onStateChange?(state) }
@@ -32,6 +35,8 @@ final class ListeningSession {
     private var pipelines: [StreamPipeline] = []
     private var store: TranscriptStore?
     private var coach: CallCoach?
+    private var currentBrief: Brief?
+    private var listeningSince = Date()
     private let decisions = DispatchQueue(label: "it.callcopilot.session")
     /// Lingua corrente di ogni flusso, in modalità automatica.
     private var languages: [Speaker: String] = [:]
@@ -50,17 +55,47 @@ final class ListeningSession {
         Task { await self.startAsync() }
     }
 
-    func stop() {
+    /// Ferma tutto. Con `debrief` (il caso normale: l'utente ha chiuso la chiamata) parte
+    /// il debrief; falso quando si riparte subito, come al cambio di lingua.
+    func stop(debrief: Bool = true) {
+        let wasListening = isRunning
+        let store = self.store
+        let cards = coach?.shownCardsSnapshot() ?? []
+        let brief = currentBrief
+        let startedAt = listeningSince
         coach?.stop()
         coach = nil
         onCard?(nil)
         stopPipelines()
-        store = nil
+        self.store = nil
         onWarning?(nil)
         if case .idle = state { return }
         state = .idle
         onCoachStatus?("Claude: fermo")
         Log.info("Ascolto fermato")
+        if debrief, wasListening, let store {
+            startDebrief(brief: brief, store: store, cards: cards, startedAt: startedAt)
+        }
+    }
+
+    /// Opus legge brief, trascrizione e schede e scrive il debrief; il menu lo dice.
+    private func startDebrief(brief: Brief?, store: TranscriptStore, cards: [String], startedAt: Date) {
+        guard DebriefBuilder.isWorthIt(store: store, startedAt: startedAt) else {
+            Log.info("Debrief saltato: chiamata troppo corta o senza l'altra parte")
+            return
+        }
+        onDebriefStatus?("Debrief: Opus sta scrivendo…")
+        Task {
+            do {
+                let debrief = try await DebriefBuilder.build(brief: brief, store: store, cards: cards, startedAt: startedAt)
+                self.onDebriefStatus?("Debrief pronto: apri")
+                self.onDebriefReady?(debrief)
+            } catch {
+                let message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+                Log.error("Debrief non scritto: \(message)")
+                self.onDebriefStatus?("Debrief: \(message)")
+            }
+        }
     }
 
     private func startAsync() async {
@@ -68,9 +103,11 @@ final class ListeningSession {
             try await Permissions.request()
             onWarning?(nil)
             let brief = Brief.loadCurrent()
+            currentBrief = brief
+            listeningSince = Date()
             let languageCode = brief?.languageCode ?? Settings.languageCode
             let mode = try languageMode(for: languageCode)
-            let store = try TranscriptStore()
+            let store = try TranscriptStore(startedAt: listeningSince)
             let me = try StreamPipeline(speaker: .me, source: MicCapture(), language: mode)
             let them = try StreamPipeline(speaker: .them, source: SystemAudioCapture(), language: mode)
             for pipeline in [me, them] {

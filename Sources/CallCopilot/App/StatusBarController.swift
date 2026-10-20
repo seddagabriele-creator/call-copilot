@@ -5,6 +5,7 @@ import AppKit
 final class StatusBarController: NSObject {
     var onPrepareBrief: (() -> Void)?
     var onToggleTranscript: ((Bool) -> Void)?
+    var onOpenDebrief: (() -> Void)?
 
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let session: ListeningSession
@@ -13,6 +14,7 @@ final class StatusBarController: NSObject {
     private let helpItem: NSMenuItem
     private let coachItem: NSMenuItem
     private let briefItem: NSMenuItem
+    private let debriefItem: NSMenuItem
     private let toggleItem: NSMenuItem
     private let transcriptItem: NSMenuItem
     private let languageMenu = NSMenu()
@@ -26,6 +28,7 @@ final class StatusBarController: NSObject {
         helpItem = NSMenuItem(title: "Come risolvere…", action: #selector(StatusBarController.openHelp), keyEquivalent: "")
         coachItem = NSMenuItem(title: "Claude: fermo", action: nil, keyEquivalent: "")
         briefItem = NSMenuItem(title: "Brief: nessuno", action: nil, keyEquivalent: "")
+        debriefItem = NSMenuItem(title: "Debrief: arriva a fine chiamata", action: #selector(StatusBarController.openDebrief), keyEquivalent: "")
         toggleItem = NSMenuItem(title: "Avvia ascolto", action: #selector(StatusBarController.toggle), keyEquivalent: "")
         transcriptItem = NSMenuItem(title: "Trascrizione nell'overlay", action: #selector(StatusBarController.toggleTranscript), keyEquivalent: "")
         super.init()
@@ -44,9 +47,10 @@ final class StatusBarController: NSObject {
 
         let folderItem = NSMenuItem(title: "Apri cartella dati", action: #selector(StatusBarController.openFolder), keyEquivalent: "")
         let quitItem = NSMenuItem(title: "Esci", action: #selector(StatusBarController.quit), keyEquivalent: "q")
-        for menuItem in [toggleItem, prepareItem, transcriptItem, folderItem, helpItem, quitItem] {
+        for menuItem in [toggleItem, prepareItem, transcriptItem, folderItem, helpItem, debriefItem, quitItem] {
             menuItem.target = self
         }
+        debriefItem.isEnabled = false
         stateItem.isEnabled = false
         warningItem.isEnabled = false
         warningItem.image = NSImage(systemSymbolName: "exclamationmark.triangle", accessibilityDescription: "Avviso")
@@ -58,7 +62,7 @@ final class StatusBarController: NSObject {
         let menu = NSMenu()
         menu.autoenablesItems = false
         menu.items = [
-            stateItem, warningItem, helpItem, coachItem, briefItem,
+            stateItem, warningItem, helpItem, coachItem, briefItem, debriefItem,
             .separator(),
             toggleItem, prepareItem, languageItem, transcriptItem, folderItem,
             .separator(),
@@ -110,6 +114,12 @@ final class StatusBarController: NSObject {
         helpItem.isHidden = warning == nil
     }
 
+    /// "Debrief: Opus sta scrivendo…", poi "Debrief pronto: apri" (cliccabile).
+    func setDebriefStatus(_ status: String, ready: Bool) {
+        debriefItem.title = status
+        debriefItem.isEnabled = ready
+    }
+
     func refreshBrief() {
         if let brief = Brief.loadCurrent() {
             let title = brief.title.isEmpty ? brief.kind.title : brief.title
@@ -152,9 +162,13 @@ final class StatusBarController: NSObject {
         refreshLanguageMenu()
         Log.info("Lingua predefinita: \(Settings.languageName(for: code))")
         if session.isRunning {
-            session.stop()
+            session.stop(debrief: false)
             session.start()
         }
+    }
+
+    @objc private func openDebrief() {
+        onOpenDebrief?()
     }
 
     @objc private func openHelp() {

@@ -104,11 +104,13 @@ final class ClaudeSession {
     private var timeoutItem: DispatchWorkItem?
     /// Risposte di turni già scaduti, da ignorare quando arrivano.
     private var staleResults = 0
+    private let turnTimeout: TimeInterval
     private(set) var sessionId: String?
     private(set) var lastTurnSeconds: Double = 0
 
-    init(systemPrompt: String, model: String) throws {
+    init(systemPrompt: String, model: String, turnTimeout: TimeInterval = Config.claudeTurnTimeoutSeconds) throws {
         guard let binary = ClaudeCodeLocator.find() else { throw ClaudeError.notInstalled }
+        self.turnTimeout = turnTimeout
         process.executableURL = URL(fileURLWithPath: binary)
         process.arguments = [
             "-p",
@@ -166,7 +168,7 @@ final class ClaudeSession {
                     self.fail(.timeout)
                 }
                 self.timeoutItem = item
-                self.queue.asyncAfter(deadline: .now() + Config.claudeTurnTimeoutSeconds, execute: item)
+                self.queue.asyncAfter(deadline: .now() + self.turnTimeout, execute: item)
             }
         }
     }

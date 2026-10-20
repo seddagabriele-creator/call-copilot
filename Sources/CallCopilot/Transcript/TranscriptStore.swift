@@ -3,6 +3,7 @@ import Foundation
 /// Trascrizione della chiamata in corso: in memoria e su file, una riga per turno.
 final class TranscriptStore {
     let fileURL: URL
+    let startedAt: Date
     private(set) var utterances: [Utterance] = []
 
     private let queue = DispatchQueue(label: "it.callcopilot.transcript")
@@ -13,6 +14,7 @@ final class TranscriptStore {
     }()
 
     init(startedAt: Date = Date()) throws {
+        self.startedAt = startedAt
         let directory = Config.dataDirectory.appendingPathComponent("transcripts", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
 
@@ -21,6 +23,19 @@ final class TranscriptStore {
         let stamp = nameFormatter.string(from: startedAt)
         fileURL = directory.appendingPathComponent("\(stamp).md")
         try "# Trascrizione \(stamp)\n\n".write(to: fileURL, atomically: true, encoding: .utf8)
+    }
+
+    func snapshot() -> [Utterance] {
+        queue.sync { utterances }
+    }
+
+    /// Tutta la trascrizione, una riga per turno, con orari: quello che legge il debrief.
+    func text() -> String {
+        queue.sync {
+            utterances
+                .map { "[\(timeFormatter.string(from: $0.start))] \($0.speaker.label): \($0.text)" }
+                .joined(separator: "\n")
+        }
     }
 
     func append(_ utterance: Utterance) {

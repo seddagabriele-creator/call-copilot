@@ -51,6 +51,8 @@ final class CallCoach {
     private var cardShownAt = Date.distantPast
     private var recentTexts: [(text: String, at: Date)] = []
     private var covered: Set<String> = []
+    /// Le schede mostrate, con l'orario: il debrief le giudica.
+    private var shownCards: [String] = []
     private var hideTimer: DispatchSourceTimer?
     private var lastSendAt = Date.distantPast
     /// L'utente ha parlato da quando la scheda è a schermo: vale un `progresso`.
@@ -85,6 +87,10 @@ final class CallCoach {
                 Log.info("coach: punti del brief coperti: \(self.covered.sorted().joined(separator: ", "))")
             }
         }
+    }
+
+    func shownCardsSnapshot() -> [String] {
+        queue.sync { shownCards }
     }
 
     func noteUtterance(_ utterance: Utterance) {
@@ -230,6 +236,7 @@ final class CallCoach {
         hideTimer?.cancel()
         hideTimer = nil
         guard let card else { return }
+        shownCards.append("[\(timeFormatter.string(from: Date()))] \(card.kind.rawValue): \(card.summary)")
         // La scheda resta finché il coach non la toglie: il timer è solo la rete di sicurezza.
         let timer = DispatchSource.makeTimerSource(queue: queue)
         timer.schedule(deadline: .now() + Config.cardMaxVisibleSeconds)
