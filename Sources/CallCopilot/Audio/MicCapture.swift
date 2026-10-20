@@ -14,6 +14,8 @@ final class MicCapture: AudioSource {
     private var watchdog: DispatchSourceTimer?
     private var running = false
     private var lastBuffer = Date()
+    /// Dopo due tentativi falliti con la cancellazione dell'eco, si prova senza.
+    private var voiceProcessingGivenUp = false
 
     func start() async throws {
         try queue.sync {
@@ -49,14 +51,38 @@ final class MicCapture: AudioSource {
         }
     }
 
+    /// Più tentativi: il motore audio a volte risponde "riprova" (errore 35) mentre
+    /// macOS cambia dispositivo, per esempio quando le cuffie Bluetooth si collegano.
     private func startEngine() throws {
-        let input = engine.inputNode
-        if Config.micEchoCancellation, !input.isVoiceProcessingEnabled {
+        var attempt = 0
+        while true {
+            attempt += 1
             do {
-                try input.setVoiceProcessingEnabled(true)
-                Log.info("Cancellazione dell'eco attiva sul microfono")
+                try startEngineOnce(voiceProcessing: Config.micEchoCancellation && !voiceProcessingGivenUp)
+                return
             } catch {
-                Log.info("Cancellazione dell'eco non disponibile: \(error.localizedDescription)")
+                engine.stop()
+                Log.error("Microfono non partito (tentativo \(attempt) di \(Config.micStartAttempts)): \(error.localizedDescription)")
+                if attempt >= Config.micStartAttempts {
+                    throw CopilotError.microphoneStartFailed(error.localizedDescription)
+                }
+                if attempt >= 2, !voiceProcessingGivenUp {
+                    voiceProcessingGivenUp = true
+                    Log.info("Riprovo senza cancellazione dell'eco")
+                }
+                Thread.sleep(forTimeInterval: Config.micStartRetrySeconds)
+            }
+        }
+    }
+
+    private func startEngineOnce(voiceProcessing: Bool) throws {
+        let input = engine.inputNode
+        if input.isVoiceProcessingEnabled != voiceProcessing {
+            do {
+                try input.setVoiceProcessingEnabled(voiceProcessing)
+                Log.info(voiceProcessing ? "Cancellazione dell'eco attiva sul microfono" : "Cancellazione dell'eco spenta")
+            } catch {
+                Log.info("Cancellazione dell'eco non modificabile: \(error.localizedDescription)")
             }
         }
         let native = input.outputFormat(forBus: 0)

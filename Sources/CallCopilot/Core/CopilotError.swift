@@ -9,6 +9,7 @@ enum CopilotError: LocalizedError {
     case onDeviceUnavailable(language: String)
     case noDisplay
     case noMicrophone
+    case microphoneStartFailed(String)
 
     var errorDescription: String? {
         switch self {
@@ -26,6 +27,8 @@ enum CopilotError: LocalizedError {
             return "Nessuno schermo da cui catturare l'audio di sistema."
         case .noMicrophone:
             return "Nessun microfono disponibile."
+        case .microphoneStartFailed(let detail):
+            return "Il microfono non parte (\(detail)). Se usi cuffie Bluetooth, aspetta che siano collegate e premi Riprova; altrimenti controlla Impostazioni di Sistema → Suono → Ingresso."
         }
     }
 }

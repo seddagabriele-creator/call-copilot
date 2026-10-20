@@ -51,6 +51,11 @@ enum Config {
     // Audio di sistema
     /// Microfono senza buffer per più di tanto = motore morto: si riavvia.
     static let micWatchdogSeconds: TimeInterval = 10
+    /// Il motore audio a volte non parte al primo colpo (cuffie Bluetooth che si
+    /// collegano, dispositivo occupato): tentativi e pausa tra uno e l'altro. Dal
+    /// terzo tentativo in poi si rinuncia alla cancellazione dell'eco.
+    static let micStartAttempts = 4
+    static let micStartRetrySeconds: TimeInterval = 0.8
     static let systemAudioSampleRate = 48_000
     static let systemAudioChannels = 1
 
