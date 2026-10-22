@@ -83,7 +83,7 @@ struct CardView: View {
             ForEach(Array(card.points.enumerated()), id: \.offset) { _, line in
                 HStack(alignment: .top, spacing: 7) {
                     Text(line.improvised ? "~" : "•").foregroundColor(accent)
-                    Text(line.text)
+                    styled(line.text, improvised: line.improvised, size: 14.5)
                 }
                 .font(line.improvised
                       ? Font.system(size: 14.5, weight: .medium, design: .rounded).italic()
@@ -91,12 +91,25 @@ struct CardView: View {
                 .foregroundColor(line.improvised ? Theme.orange : Theme.ink)
             }
             if let phrase = card.phrase {
-                Text("“\(phrase.text)”")
+                styled("“\(phrase.text)”", improvised: phrase.improvised, size: 14)
                     .font(Font.system(size: 14, weight: .regular, design: phrase.improvised ? .rounded : .default).italic())
                     .foregroundColor(phrase.improvised ? Theme.orange : Theme.ink.opacity(0.85))
             }
         }
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Le parole in **grassetto** del modello saltano all'occhio: più pesanti e nel
+    /// colore della scheda, così il senso della riga si coglie prima di leggerla tutta.
+    private func styled(_ text: String, improvised: Bool, size: CGFloat) -> Text {
+        guard var attributed = try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)) else {
+            return Text(text)
+        }
+        for run in attributed.runs where run.inlinePresentationIntent?.contains(.stronglyEmphasized) == true {
+            attributed[run.range].font = Font.system(size: size + 1, weight: .heavy, design: improvised ? .rounded : .default)
+            attributed[run.range].foregroundColor = improvised ? Theme.ink : accent
+        }
+        return Text(attributed)
     }
 
     private func label(_ text: String, color: Color) -> some View {

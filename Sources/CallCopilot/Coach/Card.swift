@@ -19,6 +19,7 @@ struct Card: Equatable {
         }
 
         /// Dal testo del modello: toglie il segno "~", pulisce, tronca a `maxWords`.
+        /// I `**grassetti**` restano nel testo: li rende la scheda.
         init(raw: String, maxWords: Int) {
             var text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
             var improvised = false
