@@ -115,9 +115,15 @@ enum CoachReply {
     }
 }
 
+/// Taglia solo testi assurdamente lunghi, e solo a fine frase: una riga che finisce
+/// con "…" a metà pensiero fa più danno di una riga lunga.
 private func clipWords(_ text: String, to words: Int) -> String {
     let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
     let parts = trimmed.split { $0.isWhitespace }
     guard parts.count > words else { return trimmed }
-    return parts.prefix(words).joined(separator: " ") + "…"
+    let head = parts.prefix(words).map(String.init)
+    if let last = head.lastIndex(where: { $0.hasSuffix(".") || $0.hasSuffix("?") || $0.hasSuffix("!") }), last > words / 3 {
+        return head[...last].joined(separator: " ")
+    }
+    return trimmed
 }

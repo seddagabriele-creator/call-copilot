@@ -14,6 +14,7 @@ final class StatusBarController: NSObject {
     private let helpItem: NSMenuItem
     private let coachItem: NSMenuItem
     private let briefItem: NSMenuItem
+    private let debriefStatusItem: NSMenuItem
     private let debriefItem: NSMenuItem
     private let toggleItem: NSMenuItem
     private let transcriptItem: NSMenuItem
@@ -28,7 +29,8 @@ final class StatusBarController: NSObject {
         helpItem = NSMenuItem(title: "Come risolvere…", action: #selector(StatusBarController.openHelp), keyEquivalent: "")
         coachItem = NSMenuItem(title: "Claude: fermo", action: nil, keyEquivalent: "")
         briefItem = NSMenuItem(title: "Brief: nessuno", action: nil, keyEquivalent: "")
-        debriefItem = NSMenuItem(title: "Debrief: arriva a fine chiamata", action: #selector(StatusBarController.openDebrief), keyEquivalent: "")
+        debriefStatusItem = NSMenuItem(title: "Debrief: arriva da solo a fine chiamata", action: nil, keyEquivalent: "")
+        debriefItem = NSMenuItem(title: "Apri l'ultimo debrief", action: #selector(StatusBarController.openDebrief), keyEquivalent: "d")
         toggleItem = NSMenuItem(title: "Avvia ascolto", action: #selector(StatusBarController.toggle), keyEquivalent: "")
         transcriptItem = NSMenuItem(title: "Trascrizione nell'overlay", action: #selector(StatusBarController.toggleTranscript), keyEquivalent: "")
         super.init()
@@ -50,7 +52,8 @@ final class StatusBarController: NSObject {
         for menuItem in [toggleItem, prepareItem, transcriptItem, folderItem, helpItem, debriefItem, quitItem] {
             menuItem.target = self
         }
-        debriefItem.isEnabled = false
+        debriefStatusItem.isEnabled = false
+        debriefItem.isEnabled = Debrief.loadLatest() != nil
         stateItem.isEnabled = false
         warningItem.isEnabled = false
         warningItem.image = NSImage(systemSymbolName: "exclamationmark.triangle", accessibilityDescription: "Avviso")
@@ -62,9 +65,9 @@ final class StatusBarController: NSObject {
         let menu = NSMenu()
         menu.autoenablesItems = false
         menu.items = [
-            stateItem, warningItem, helpItem, coachItem, briefItem, debriefItem,
+            stateItem, warningItem, helpItem, coachItem, briefItem, debriefStatusItem,
             .separator(),
-            toggleItem, prepareItem, languageItem, transcriptItem, folderItem,
+            toggleItem, prepareItem, debriefItem, languageItem, transcriptItem, folderItem,
             .separator(),
             quitItem,
         ]
@@ -114,10 +117,11 @@ final class StatusBarController: NSObject {
         helpItem.isHidden = warning == nil
     }
 
-    /// "Debrief: Opus sta scrivendo…", poi "Debrief pronto: apri" (cliccabile).
+    /// La riga di stato ("Debrief: Opus sta scrivendo…", "Debrief delle 19:19 pronto");
+    /// la voce "Apri l'ultimo debrief" si accende appena ce n'è uno.
     func setDebriefStatus(_ status: String, ready: Bool) {
-        debriefItem.title = status
-        debriefItem.isEnabled = ready
+        debriefStatusItem.title = status
+        if ready { debriefItem.isEnabled = true }
     }
 
     func refreshBrief() {

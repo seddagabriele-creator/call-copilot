@@ -60,16 +60,26 @@ final class DebriefModel: ObservableObject {
         return session
     }
 
-    /// Copia tutto negli appunti e apre claude.ai: lì si incolla e si continua.
-    func copyForClaude() {
+    /// Apre claude.ai con il messaggio già scritto, mostra nel Finder il file con tutto
+    /// il materiale da trascinare nella chat, e lo mette anche negli appunti.
+    func openInClaude() {
         guard let debrief else { return }
+        do {
+            try debrief.writeMaterialsFile()
+        } catch {
+            status = "Non riesco a scrivere il file del materiale: \(error.localizedDescription)"
+            return
+        }
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
-        pasteboard.setString(debrief.promptForClaude, forType: .string)
-        status = "Copiato negli appunti: su claude.ai incolla nella chat e invia."
-        if let url = URL(string: "https://claude.ai/new") {
+        pasteboard.setString(Debrief.claudeOpening + "\n\n" + debrief.materials, forType: .string)
+        NSWorkspace.shared.activateFileViewerSelecting([debrief.materialsFileURL])
+        var components = URLComponents(string: "https://claude.ai/new")
+        components?.queryItems = [URLQueryItem(name: "q", value: Debrief.claudeOpening)]
+        if let url = components?.url {
             NSWorkspace.shared.open(url)
         }
+        status = "Su claude.ai il messaggio è già scritto: trascina nella chat il file evidenziato nel Finder (\(debrief.materialsFileURL.lastPathComponent)) e invia. Se preferisci, ⌘V incolla tutto."
     }
 
     func openTranscript() {
@@ -87,18 +97,21 @@ struct DebriefView: View {
     var body: some View {
         VStack(spacing: 0) {
             if let debrief = model.debrief {
-                HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 14) {
                     WindowHeader(label: "DEBRIEF", title: debrief.title, subtitle: "\(debrief.durationMinutes) minuti · \(debrief.fileURL.lastPathComponent)")
-                    Spacer()
                     HStack(spacing: 8) {
+                        Button("Apri in Claude") { model.openInClaude() }
+                            .buttonStyle(PillButtonStyle(kind: .primary))
+                            .help("Apre claude.ai con il messaggio già scritto e ti mostra il file con brief, trascrizione e debrief da trascinare nella chat.")
                         Button("Trascrizione") { model.openTranscript() }
                             .buttonStyle(PillButtonStyle(kind: .secondary))
-                        Button("Apri il file") { model.openFile() }
+                            .help("Apre la trascrizione letterale della chiamata.")
+                        Button("Il file") { model.openFile() }
                             .buttonStyle(PillButtonStyle(kind: .secondary))
-                        Button("Continua su claude.ai") { model.copyForClaude() }
-                            .buttonStyle(PillButtonStyle(kind: .primary))
+                            .help("Apre questo debrief come file di testo.")
+                        Spacer()
                     }
-                    .padding(.top, 6)
+                    .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.top, 40)
                 .padding(.horizontal, 28)
@@ -154,6 +167,7 @@ struct DebriefView: View {
                             .onSubmit { model.ask() }
                         Button(model.working ? "Rispondo…" : "Chiedi") { model.ask() }
                             .buttonStyle(PillButtonStyle(kind: .primary))
+                            .help("Claude risponde qui, con brief, trascrizione e debrief davanti.")
                             .disabled(model.working || model.question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                         if model.working {
                             ProgressView().controlSize(.small)

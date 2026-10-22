@@ -36,7 +36,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         session.onDebriefReady = { [weak self] debrief in
             DispatchQueue.main.async {
-                self?.statusBar?.setDebriefStatus("Debrief pronto: apri", ready: true)
+                let formatter = DateFormatter()
+                formatter.dateFormat = "HH:mm"
+                self?.statusBar?.setDebriefStatus("Debrief delle \(formatter.string(from: debrief.startedAt)) pronto", ready: true)
                 self?.showDebriefWindow(debrief)
             }
         }
@@ -74,12 +76,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         briefWindow?.show()
     }
 
-    /// Il debrief appena pronto si apre da solo; dal menu si riapre l'ultimo.
+    /// Il debrief appena pronto si apre da solo; dal menu si riapre l'ultimo, anche
+    /// dopo un riavvio dell'app.
     @MainActor
     private func showDebriefWindow(_ debrief: Debrief? = nil) {
         if debriefWindow == nil {
             debriefWindow = DebriefWindowController()
         }
-        debriefWindow?.show(debrief)
+        if let debrief {
+            debriefWindow?.show(debrief)
+        } else if debriefWindow?.model.debrief != nil {
+            debriefWindow?.show()
+        } else {
+            debriefWindow?.show(Debrief.loadLatest())
+        }
     }
 }

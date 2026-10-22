@@ -41,6 +41,9 @@ enum Config {
     // Riconoscimento vocale
     /// Una richiesta di riconoscimento più lunga di così viene chiusa alla prima pausa utile.
     static let recognitionRequestMaxSeconds: TimeInterval = 50
+    /// Oltre questo, la richiesta si chiude anche se si sta ancora parlando: una
+    /// richiesta troppo lunga smette di produrre testo e si perdono minuti interi.
+    static let recognitionRequestHardMaxSeconds: TimeInterval = 60
     /// La pausa minima in cui è lecito chiudere una richiesta troppo lunga.
     static let requestRotationPauseSeconds: TimeInterval = 1.0
     static let recognitionRetryDelaySeconds: TimeInterval = 0.5
@@ -83,14 +86,17 @@ enum Config {
     /// il limite di sicurezza, se Claude non risponde più.
     static let cardMaxVisibleSeconds: TimeInterval = 240
     /// Con una scheda a schermo e l'utente che parla, il coach rilegge ogni tanto per
-    /// togliere le frasi già dette (evento `progresso`).
-    static let cardProgressSeconds: TimeInterval = 20
+    /// togliere le frasi già dette (evento `progresso`). Raro: ogni aggiornamento è
+    /// una scheda che cambia sotto gli occhi.
+    static let cardProgressSeconds: TimeInterval = 40
     /// Una scheda identica a una già mostrata entro questo tempo viene scartata.
     static let cardDedupSeconds: TimeInterval = 300
-    /// Frasi intere, da dire così come sono: fino a cinque, fino a 20 parole l'una.
-    static let maxCardPoints = 5
-    static let maxPointWords = 20
-    static let maxPhraseWords = 25
+    /// Pensieri interi, da dire così come sono: fino a quattro. Il limite di parole è
+    /// solo di sicurezza e taglia a fine frase, mai a metà: una riga troncata con "…"
+    /// lascia l'utente bloccato esattamente lì.
+    static let maxCardPoints = 4
+    static let maxPointWords = 70
+    static let maxPhraseWords = 50
     /// Il succo dell'ultimo intervento dell'altra parte, sopra le frasi: fino a 3 righe corte.
     static let maxAskLines = 3
     static let maxAskWords = 14

@@ -189,8 +189,11 @@ final class StreamPipeline {
 
     /// Una richiesta troppo lunga viene chiusa nella prima pausa utile.
     private func rotateRequestIfStale(_ transcriber: SpeechTranscribing) {
-        guard transcriber.secondsSinceRequestStart > Config.recognitionRequestMaxSeconds,
-              detector.secondsSinceLastChange > Config.requestRotationPauseSeconds else { return }
+        let age = transcriber.secondsSinceRequestStart
+        guard age > Config.recognitionRequestMaxSeconds else { return }
+        // Nella prima pausa dopo 50 s; a 60 s comunque, anche a metà frase.
+        guard detector.secondsSinceLastChange > Config.requestRotationPauseSeconds
+                || age > Config.recognitionRequestHardMaxSeconds else { return }
         if detector.hasOpenTurn {
             detector.finishTurn() // → onUtterance → restart
         } else {

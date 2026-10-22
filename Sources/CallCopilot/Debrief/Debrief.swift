@@ -45,13 +45,85 @@ struct Debrief {
         return parts.joined(separator: "\n\n")
     }
 
-    /// Da incollare su claude.ai per continuare a ragionare sulla chiamata.
-    var promptForClaude: String {
-        """
-        Sei il mio coach per le chiamate di lavoro. Qui sotto trovi il brief che avevo preparato, la trascrizione completa della chiamata (IO sono io, LORO l'altra parte), le schede che il mio assistente mi ha mostrato in diretta e il debrief già scritto. Voglio ragionare con te su come è andata: rispondi diretto, cita le battute, non lisciarmi il pelo e non infierire. Comincia chiedendomi cosa voglio approfondire.
+    /// Il messaggio che compare già scritto su claude.ai; il materiale arriva come file.
+    static let claudeOpening = "Sei il mio coach per le chiamate di lavoro. Ti allego il file con il brief che avevo preparato, la trascrizione completa della chiamata (IO sono io, LORO l'altra parte), le schede che il mio assistente mi ha mostrato in diretta e il debrief già scritto. Voglio ragionare con te su come è andata: rispondi diretto, cita le battute, non lisciarmi il pelo e non infierire. Comincia chiedendomi cosa voglio approfondire."
 
-        \(materials)
-        """
+    /// Tutto in un file, da trascinare nella chat.
+    var materialsFileURL: URL {
+        fileURL.deletingPathExtension().appendingPathExtension("per-claude.md")
+    }
+
+    func writeMaterialsFile() throws {
+        try ("# Chiamata: \(title)\n\n" + materials + "\n").write(to: materialsFileURL, atomically: true, encoding: .utf8)
+    }
+
+    /// Per ritrovare l'ultimo debrief dopo un riavvio: tutto quello che serve, in JSON.
+    struct Record: Codable {
+        var startedAt: Date
+        var endedAt: Date
+        var briefKind: String?
+        var briefLanguage: String?
+        var briefTitle: String?
+        var briefBody: String?
+        var transcript: String
+        var transcriptPath: String
+        var cards: [String]
+        var text: String
+        var filePath: String
+    }
+
+    var record: Record {
+        Record(startedAt: startedAt, endedAt: endedAt, briefKind: brief?.kind.rawValue, briefLanguage: brief?.languageCode,
+               briefTitle: brief?.title, briefBody: brief?.body, transcript: transcript, transcriptPath: transcriptURL.path,
+               cards: cards, text: text, filePath: fileURL.path)
+    }
+
+    init(record: Record) {
+        startedAt = record.startedAt
+        endedAt = record.endedAt
+        if let kind = record.briefKind.flatMap(BriefKind.init(rawValue:)), let body = record.briefBody {
+            brief = Brief(kind: kind, languageCode: record.briefLanguage ?? Config.defaultLanguageCode, title: record.briefTitle ?? "", body: body)
+        } else {
+            brief = nil
+        }
+        transcript = record.transcript
+        transcriptURL = URL(fileURLWithPath: record.transcriptPath)
+        cards = record.cards
+        text = record.text
+        fileURL = URL(fileURLWithPath: record.filePath)
+    }
+
+    init(startedAt: Date, endedAt: Date, brief: Brief?, transcript: String, transcriptURL: URL, cards: [String], text: String, fileURL: URL) {
+        self.startedAt = startedAt
+        self.endedAt = endedAt
+        self.brief = brief
+        self.transcript = transcript
+        self.transcriptURL = transcriptURL
+        self.cards = cards
+        self.text = text
+        self.fileURL = fileURL
+    }
+
+    var recordURL: URL { fileURL.deletingPathExtension().appendingPathExtension("json") }
+
+    func saveRecord() throws {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        try encoder.encode(record).write(to: recordURL)
+    }
+
+    /// L'ultimo debrief scritto, se c'è, anche di una sessione precedente.
+    static func loadLatest() -> Debrief? {
+        guard let files = try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil) else { return nil }
+        let records = files.filter { $0.pathExtension == "json" }.sorted { $0.lastPathComponent > $1.lastPathComponent }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        for url in records {
+            if let data = try? Data(contentsOf: url), let record = try? decoder.decode(Record.self, from: data) {
+                return Debrief(record: record)
+            }
+        }
+        return nil
     }
 }
 
@@ -99,9 +171,11 @@ enum DebriefBuilder {
         try (header + text + "\n").write(to: fileURL, atomically: true, encoding: .utf8)
         Log.info("Debrief salvato: \(fileURL.path)")
 
-        return Debrief(
+        let debrief = Debrief(
             startedAt: startedAt, endedAt: endedAt, brief: brief, transcript: transcript,
             transcriptURL: store.fileURL, cards: cards, text: text, fileURL: fileURL
         )
+        try? debrief.saveRecord()
+        return debrief
     }
 }
