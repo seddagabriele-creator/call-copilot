@@ -21,6 +21,7 @@ final class StatusBarController: NSObject {
     private let languageMenu = NSMenu()
     /// Lingua in uso durante l'ascolto (quella rilevata, in modalità automatica).
     private var languageLabel = ""
+    private var sharingLabel = ""
 
     init(session: ListeningSession) {
         self.session = session
@@ -91,6 +92,7 @@ final class StatusBarController: NSObject {
         case .listening:
             symbol = "waveform.circle.fill"
             stateItem.title = languageLabel.isEmpty ? "In ascolto" : "In ascolto (\(languageLabel))"
+            if !sharingLabel.isEmpty { stateItem.title += " · \(sharingLabel)" }
             toggleItem.title = "Ferma ascolto"
             toggleItem.isEnabled = true
         case .failed(let message):
@@ -115,6 +117,12 @@ final class StatusBarController: NSObject {
         warningItem.title = warning ?? ""
         warningItem.isHidden = warning == nil
         helpItem.isHidden = warning == nil
+    }
+
+    /// Schermo condiviso: la scheda è nascosta e lo stato lo dice.
+    func setSharing(_ sharing: Bool) {
+        sharingLabel = sharing ? "scheda nascosta: stai condividendo lo schermo" : ""
+        render(state: session.state)
     }
 
     /// La riga di stato ("Debrief: Opus sta scrivendo…", "Debrief delle 19:19 pronto");

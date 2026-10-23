@@ -6,6 +6,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusBar: StatusBarController?
     private var briefWindow: BriefWindowController?
     private var debriefWindow: DebriefWindowController?
+    private let screenShare = ScreenShareWatch()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         Theme.registerFonts()
@@ -18,6 +19,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusBar.onPrepareBrief = { [weak self] in self?.showBriefWindow() }
         statusBar.onToggleTranscript = { [weak overlay] show in overlay?.setShowTranscript(show) }
         statusBar.onOpenDebrief = { [weak self] in self?.showDebriefWindow() }
+        screenShare.onChange = { [weak overlay, weak statusBar] sharing in
+            overlay?.hiddenForSharing = sharing
+            statusBar?.setSharing(sharing)
+        }
 
         session.onPartial = { [weak overlay] speaker, text in
             DispatchQueue.main.async { overlay?.update(speaker: speaker, text: text) }
@@ -54,8 +59,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 self?.statusBar?.render(state: state)
                 if case .listening = state {
                     self?.overlay?.present()
+                    self?.screenShare.start()
                 } else {
                     self?.overlay?.dismiss()
+                    self?.screenShare.stop()
                 }
             }
         }

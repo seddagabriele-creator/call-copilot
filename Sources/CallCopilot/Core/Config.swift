@@ -113,6 +113,24 @@ enum Config {
     /// Risposte della chat sul debrief (Opus): più lente del coach in diretta.
     static let claudeChatTimeoutSeconds: TimeInterval = 120
 
+    // Condivisione schermo: finestre che le app di chiamata mostrano mentre condividono.
+    /// Proprietario (minuscolo, contenuto nel nome dell'app) e pezzi di titolo (minuscoli).
+    struct ScreenShareSignal {
+        let owner: String
+        let names: [String]
+    }
+    static let screenShareCheckSeconds: TimeInterval = 2
+    static let screenShareSignals: [ScreenShareSignal] = [
+        ScreenShareSignal(owner: "zoom", names: ["share toolbar", "share statusbar", "sharing"]),
+        ScreenShareSignal(owner: "chrome", names: ["is sharing your screen", "is sharing a window", "condividendo lo schermo", "condividendo una finestra", "compartiendo", "sharing your screen"]),
+        ScreenShareSignal(owner: "brave", names: ["is sharing your screen", "condividendo lo schermo", "sharing your screen"]),
+        ScreenShareSignal(owner: "edge", names: ["is sharing your screen", "condividendo lo schermo", "sharing your screen"]),
+        ScreenShareSignal(owner: "arc", names: ["is sharing your screen", "condividendo lo schermo", "sharing your screen"]),
+        ScreenShareSignal(owner: "slack", names: ["sharing your screen", "condividendo lo schermo", "stai condividendo", "you're sharing"]),
+        ScreenShareSignal(owner: "teams", names: ["sharing", "condivisione", "condividendo"]),
+        ScreenShareSignal(owner: "webex", names: ["sharing", "condivisione"]),
+    ]
+
     // Dati
     static var dataDirectory: URL {
         FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("CallCopilot", isDirectory: true)

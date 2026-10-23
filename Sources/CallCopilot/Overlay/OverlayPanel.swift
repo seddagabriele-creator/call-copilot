@@ -30,12 +30,23 @@ final class OverlayPanel: NSPanel {
         relayout()
     }
 
+    /// Lo schermo è condiviso: la scheda non deve esserci, qualunque cosa succeda.
+    var hiddenForSharing = false {
+        didSet {
+            if hiddenForSharing { orderOut(nil) } else if wantsToBeVisible { present() }
+        }
+    }
+    private var wantsToBeVisible = false
+
     func present() {
+        wantsToBeVisible = true
+        guard !hiddenForSharing else { return }
         relayout()
         orderFrontRegardless()
     }
 
     func dismiss() {
+        wantsToBeVisible = false
         model.card = nil
         orderOut(nil)
     }
