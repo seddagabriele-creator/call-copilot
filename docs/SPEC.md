@@ -90,12 +90,12 @@ Mac di riferimento: MacBook Pro 13" M1 (2020), 8 GB, macOS Sonoma 14.4. Niente m
 | Evento | Rilevamento (locale) | Cosa riceve Claude |
 |---|---|---|
 | `fine_turno` | l'interlocutore ha parlato ≥ 4 parole, poi 1,2 s di silenzio | delta trascrizione + `fine_turno` |
-| `monologo` | io parlo da > 60 s continuativi; poi ogni 40 s finché continuo | delta + `monologo: <secondi>` |
+| `fine_turno_io` | io ho parlato ≥ 4 parole, poi 1,2 s di silenzio; al massimo ogni 15 s | delta + `fine_turno_io` (per correggere o frenare, mai per proporre) |
 | `silenzio` | nessuno parla da 8 s (non nei primi 60 s di chiamata) | delta + `silenzio` |
 | `inizio` | microfono attivo | brief + `inizio` (nessun suggerimento atteso) |
 | `fine` | microfono inattivo da 20 s | chiude la sessione, avvia il debrief |
 
-Turni dell'interlocutore sotto le 4 parole ("ok", "certo", "sì sì") non generano eventi. Nessuna pausa minima tra richieste: il ritmo lo decide il filtro sull'overlay, non il ponte.
+Turni sotto le 4 parole ("ok", "certo", "sì sì") non generano eventi. Finché l'interlocutore non ha parlato la chiamata non è cominciata: niente `fine_turno_io`, niente `silenzio`, e la scheda di `inizio` resta senza limite di tempo. A ogni evento Claude riceve anche le ultime schede già mostrate, per non ripetersi. Il prompt è in tre strati: regole generali (`prompts/live.md`), regole del tipo di chiamata (`prompts/live-<tipo>.md`: colloquio con frasi intere, commerciale con spunti e libertà di proporre fuori tema, riunione interna quasi muta), brief; ogni strato vince sul precedente. Nessuna pausa minima tra richieste: il ritmo lo decide il filtro sull'overlay, non il ponte.
 
 Tutti i numeri qui sopra sono parametri in un solo file di configurazione.
 
@@ -115,7 +115,8 @@ Consumo atteso: ~80 richieste piccole per ora di chiamata, con prefisso in cache
 
 - Scheda larga ~480 pt, ancorata al bordo superiore dello schermo in corrispondenza della webcam (centrata); l'altezza segue il contenuto: etichetta del tipo, da due a cinque frasi, una frase extra in corsivo.
 - Alto contrasto, sfondo scuro semitrasparente, colore per tipo (vedi `docs/NUDGES.md`).
-- Resta finché il coach non la toglie (`clear`) o la sostituisce: nelle chiamate vere arriva una domanda e poi si parla a lungo, le frasi devono restare finché non sono dette o il tema cambia. Mentre l'utente risponde, l'evento `progresso` (ogni 20 s) fa togliere le frasi già dette. Rete di sicurezza: 4 minuti. Quando non c'è niente da dire, non si vede niente.
+- Resta finché il coach non la toglie (`clear`) o la sostituisce: nelle chiamate vere arriva una domanda e poi si parla a lungo, le frasi devono restare finché non sono dette o il tema cambia. Mentre l'utente risponde, l'evento `fine_turno_io` fa togliere le frasi già dette. Rete di sicurezza: 4 minuti (non per la scheda di apertura). Quando non c'è niente da dire, non si vede niente.
+- Con il mouse sopra, lo sfondo sparisce e resta il testo: si legge quello che c'è dietro. Si trascina dove si vuole; un doppio click la riporta sotto la webcam. Vuota, non intercetta il mouse.
 - Sotto la scheda, a scelta dal menu, le ultime battute di IO e LORO (piccole, per verificare la trascrizione).
 - Mai suoni, mai animazioni oltre la dissolvenza. Non prende mai il focus (`NSPanel` non attivabile).
 - `sharingType = .none`: chi è in chiamata non la vede se condividi lo schermo.
@@ -145,6 +146,6 @@ Consumo atteso: ~80 richieste piccole per ora di chiamata, con prefisso in cache
 4. Ponte: F2 usa la CLI in modalità stream-json con un processo che resta aperto per tutta la chiamata (niente avvio per evento). Da misurare il tempo di risposta per turno (nel log, "coach ← … Ns"); se non basta, effort basso o modello più piccolo.
 5. Verificare in F2 che Claude Code headless usi il login con abbonamento (dovrebbe: è lo stesso binario). Fallback: chiave API.
 9. Altri assistenti (ChatGPT, Gemini): fattibile con lo stesso schema, perché anche Codex CLI e Gemini CLI fanno login con l'account e hanno una modalità non interattiva. Un adattatore per servizio (flag, formato di uscita, dove mettere il system prompt), prompt da ritarare, test possibili solo con un account di quel servizio. Non in programma: solo se qualcun altro vuole provare l'app.
-6. Il `monologo` serve anche nelle vendite, o solo nei colloqui? Da capire sul campo.
+6. ~~Il `monologo` serve anche nelle vendite, o solo nei colloqui?~~ Chiusa il 23/10/2026: tolto. Un avviso a tempo non conosce il contesto (una presentazione o una risposta di colloquio durano anche cinque minuti); il modello giudica dal contenuto su `fine_turno_io`.
 7. Eco: senza cuffie il microfono sente anche l'altra voce. Il microfono usa la cancellazione dell'eco di Apple (`setVoiceProcessingEnabled`), da verificare sul campo: se non basta, F2 può tacitare il flusso "io" mentre l'audio di sistema ha energia.
 8. Più persone dall'altra parte: l'audio di sistema non distingue chi parla, quindi la trascrizione dice LORO e il modello ragiona sul contenuto, non sulla persona. Nelle riunioni interne sapere chi ha detto cosa servirebbe: possibile in futuro con una diarizzazione locale, o leggendo da Meet il nome di chi ha il microfono attivo.

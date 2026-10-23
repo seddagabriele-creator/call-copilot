@@ -46,7 +46,7 @@ struct Debrief {
     }
 
     /// Il messaggio che compare già scritto su claude.ai; il materiale arriva come file.
-    static let claudeOpening = "Sei il mio coach per le chiamate di lavoro. Ti allego il file con il brief che avevo preparato, la trascrizione completa della chiamata (IO sono io, LORO l'altra parte), le schede che il mio assistente mi ha mostrato in diretta e il debrief già scritto. Voglio ragionare con te su come è andata: rispondi diretto, cita le battute, non lisciarmi il pelo e non infierire. Comincia chiedendomi cosa voglio approfondire."
+    static let claudeOpening = "Sei il mio coach per le chiamate di lavoro. Qui sotto incollo il brief che avevo preparato, la trascrizione completa della chiamata (IO sono io, LORO l'altra parte), le schede che il mio assistente mi ha mostrato in diretta e il debrief già scritto. Voglio ragionare con te su come è andata: rispondi diretto, cita le battute, non lisciarmi il pelo e non infierire. Comincia chiedendomi cosa voglio approfondire.\n\n"
 
     /// Tutto in un file, da trascinare nella chat.
     var materialsFileURL: URL {

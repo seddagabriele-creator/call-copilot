@@ -70,24 +70,26 @@ final class DebriefModel: ObservableObject {
             status = "Non riesco a scrivere il file del materiale: \(error.localizedDescription)"
             return
         }
+        // claude.ai dal link accetta solo il testo del messaggio, non allegati: il messaggio
+        // arriva già scritto, il materiale è negli appunti e si incolla con ⌘V (un testo
+        // lungo la chat lo mostra come allegato). Il file resta, per chi preferisce trascinarlo.
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
-        pasteboard.setString(Debrief.claudeOpening + "\n\n" + debrief.materials, forType: .string)
-        NSWorkspace.shared.activateFileViewerSelecting([debrief.materialsFileURL])
+        pasteboard.setString("# Chiamata: \(debrief.title)\n\n" + debrief.materials, forType: .string)
         var components = URLComponents(string: "https://claude.ai/new")
         components?.queryItems = [URLQueryItem(name: "q", value: Debrief.claudeOpening)]
         if let url = components?.url {
             NSWorkspace.shared.open(url)
         }
-        status = "Su claude.ai il messaggio è già scritto: trascina nella chat il file evidenziato nel Finder (\(debrief.materialsFileURL.lastPathComponent)) e invia. Se preferisci, ⌘V incolla tutto."
+        status = "Su claude.ai il messaggio è già scritto. Premi ⌘V nella chat per incollare brief, trascrizione, schede e debrief (sono già negli appunti), poi invia."
     }
 
     func openTranscript() {
         if let url = debrief?.transcriptURL { NSWorkspace.shared.open(url) }
     }
 
-    func openFile() {
-        if let url = debrief?.fileURL { NSWorkspace.shared.open(url) }
+    func revealFile() {
+        if let url = debrief?.fileURL { NSWorkspace.shared.activateFileViewerSelecting([url]) }
     }
 }
 
@@ -102,13 +104,13 @@ struct DebriefView: View {
                     HStack(spacing: 8) {
                         Button("Apri in Claude") { model.openInClaude() }
                             .buttonStyle(PillButtonStyle(kind: .primary))
-                            .help("Apre claude.ai con il messaggio già scritto e ti mostra il file con brief, trascrizione e debrief da trascinare nella chat.")
+                            .help("Apre claude.ai con il messaggio già scritto e mette negli appunti brief, trascrizione, schede e debrief: nella chat premi ⌘V e invia.")
                         Button("Trascrizione") { model.openTranscript() }
                             .buttonStyle(PillButtonStyle(kind: .secondary))
                             .help("Apre la trascrizione letterale della chiamata.")
-                        Button("Il file") { model.openFile() }
+                        Button("Mostra nel Finder") { model.revealFile() }
                             .buttonStyle(PillButtonStyle(kind: .secondary))
-                            .help("Apre questo debrief come file di testo.")
+                            .help("Mostra il file di questo debrief nel Finder, accanto a trascrizione e materiale.")
                         Spacer()
                     }
                     .fixedSize(horizontal: false, vertical: true)

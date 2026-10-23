@@ -250,7 +250,12 @@ final class ListeningSession {
             Log.error("prompts/live.md non trovato")
             return
         }
-        let system = livePrompt.replacingOccurrences(of: "{{NOME}}", with: Settings.userName)
+        // Regole generali, poi quelle del tipo di chiamata, poi il brief: ognuno vince sul precedente.
+        var system = livePrompt
+        if let kindPrompt = Resources.prompt("live-\(brief.kind.rawValue)") {
+            system += "\n\n" + kindPrompt
+        }
+        system = system.replacingOccurrences(of: "{{NOME}}", with: Settings.userName)
             + "\n\n# Brief della chiamata (\(brief.kind.title), \(Settings.languageName(for: brief.languageCode)))\n\n"
             + brief.body
         do {

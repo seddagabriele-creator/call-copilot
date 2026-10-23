@@ -5,6 +5,10 @@ final class OverlayModel: ObservableObject {
     @Published var me = ""
     @Published var them = ""
     @Published var showTranscript = Settings.showTranscriptInOverlay
+    /// Mouse sopra la scheda: sfondo via, resta il testo.
+    @Published var hovering = false
+
+    var hasContent: Bool { card != nil || showTranscript }
 }
 
 /// La scheda del coach sopra la webcam e, se attivo, le ultime battute di ciascuna voce.
@@ -32,11 +36,14 @@ struct OverlayView: View {
         .frame(width: Config.overlayWidth, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(Theme.cream.opacity(0.97))
-                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(border, lineWidth: 2.5))
-                .shadow(color: Color.black.opacity(0.22), radius: 16, y: 6)
+                .fill(Theme.cream.opacity(model.hovering ? 0 : 0.97))
+                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(border.opacity(model.hovering ? 0 : 1), lineWidth: 2.5))
+                .shadow(color: Color.black.opacity(model.hovering ? 0 : 0.22), radius: 16, y: 6)
         )
+        .animation(.easeOut(duration: 0.15), value: model.hovering)
         .opacity(isEmpty ? 0 : 1)
+        // Il mouse lo gestisce la finestra (trascinamento, doppio click): SwiftUI non lo tocca.
+        .allowsHitTesting(false)
     }
 
     private func row(label: String, text: String, color: Color) -> some View {
