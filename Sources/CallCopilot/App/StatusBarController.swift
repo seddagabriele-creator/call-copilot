@@ -81,7 +81,6 @@ final class StatusBarController: NSObject {
 
     func render(state: ListeningSession.State) {
         let symbol: String
-        switch state {
         pauseItem.isHidden = true
         switch state {
         case .idle:
