@@ -8,6 +8,8 @@ final class ListeningSession {
         case idle
         case starting
         case listening
+        /// Microfono e audio di sistema fermi, trascrizione e coach in attesa: si riprende.
+        case paused
         case failed(String)
     }
 
@@ -32,10 +34,25 @@ final class ListeningSession {
         return false
     }
 
+    var isPaused: Bool {
+        if case .paused = state { return true }
+        return false
+    }
+
+    /// In ascolto o in pausa: c'è una chiamata aperta.
+    var isActive: Bool { isRunning || isPaused }
+
+    /// Vale la pena chiedere il debrief? Solo per una chiamata vera.
+    var isDebriefWorthIt: Bool {
+        guard let store else { return false }
+        return DebriefBuilder.isWorthIt(store: store, startedAt: listeningSince)
+    }
+
     private var pipelines: [StreamPipeline] = []
     private var store: TranscriptStore?
     private var coach: CallCoach?
     private var currentBrief: Brief?
+    private var currentMode: StreamPipeline.LanguageMode?
     private var listeningSince = Date()
     private let decisions = DispatchQueue(label: "it.callcopilot.session")
     /// Lingua corrente di ogni flusso, in modalità automatica.
@@ -49,16 +66,49 @@ final class ListeningSession {
     func start() {
         switch state {
         case .starting, .listening: return
+        case .paused: resume(); return
         case .idle, .failed: break
         }
         state = .starting
         Task { await self.startAsync() }
     }
 
+    /// Pausa: i flussi audio si fermano, trascrizione e coach restano dove sono.
+    func pause() {
+        guard isRunning else { return }
+        stopPipelines()
+        coach?.pause()
+        onCard?(nil)
+        state = .paused
+        Log.info("Ascolto in pausa")
+    }
+
+    /// Riprende dalla pausa: stessi file, stesso brief, stessa sessione Claude.
+    func resume() {
+        guard isPaused, let mode = currentMode, let store else { return }
+        state = .starting
+        Task {
+            do {
+                let (me, them) = try makePipelines(mode: mode, store: store)
+                pipelines = [me, them]
+                try await me.start()
+                await startSystemAudio(them)
+                coach?.resume()
+                state = .listening
+                Log.info("Ascolto ripreso")
+            } catch {
+                stopPipelines()
+                let message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+                Log.error("Ripresa fallita: \(message)")
+                state = .failed(message)
+            }
+        }
+    }
+
     /// Ferma tutto. Con `debrief` (il caso normale: l'utente ha chiuso la chiamata) parte
     /// il debrief; falso quando si riparte subito, come al cambio di lingua.
     func stop(debrief: Bool = true) {
-        let wasListening = isRunning
+        let wasListening = isActive
         let store = self.store
         let cards = coach?.shownCardsSnapshot() ?? []
         let brief = currentBrief
@@ -107,27 +157,10 @@ final class ListeningSession {
             listeningSince = Date()
             let languageCode = brief?.languageCode ?? Settings.languageCode
             let mode = try languageMode(for: languageCode)
+            currentMode = mode
             let store = try TranscriptStore(startedAt: listeningSince)
-            let me = try StreamPipeline(speaker: .me, source: MicCapture(), language: mode)
-            let them = try StreamPipeline(speaker: .them, source: SystemAudioCapture(), language: mode)
-            for pipeline in [me, them] {
-                pipeline.onPartial = { [weak self] speaker, text in
-                    self?.onPartial?(speaker, text)
-                    self?.coach?.notePartial(speaker: speaker, text: text)
-                }
-                pipeline.onUtterance = { [weak self] utterance in
-                    store.append(utterance)
-                    self?.onPartial?(utterance.speaker, utterance.text)
-                    self?.coach?.noteUtterance(utterance)
-                }
-                pipeline.onLanguageScores = { [weak self] speaker, scores in
-                    self?.decisions.async { self?.handleScores(speaker: speaker, scores: scores) }
-                }
-                pipeline.onFailure = { [weak self] speaker, message in
-                    self?.onWarning?("Trascrizione \(speaker.label) ferma: \(message). Ferma e riavvia l'ascolto.")
-                }
-            }
             self.store = store
+            let (me, them) = try makePipelines(mode: mode, store: store)
             languages = [:]
             waiting = []
             pipelines = [me, them]
@@ -154,6 +187,30 @@ final class ListeningSession {
             Log.error("Avvio fallito: \(message)")
             state = .failed(message)
         }
+    }
+
+    /// I due flussi, microfono e audio di sistema, collegati a trascrizione e coach.
+    private func makePipelines(mode: StreamPipeline.LanguageMode, store: TranscriptStore) throws -> (StreamPipeline, StreamPipeline) {
+        let me = try StreamPipeline(speaker: .me, source: MicCapture(), language: mode)
+        let them = try StreamPipeline(speaker: .them, source: SystemAudioCapture(), language: mode)
+        for pipeline in [me, them] {
+            pipeline.onPartial = { [weak self] speaker, text in
+                self?.onPartial?(speaker, text)
+                self?.coach?.notePartial(speaker: speaker, text: text)
+            }
+            pipeline.onUtterance = { [weak self] utterance in
+                store.append(utterance)
+                self?.onPartial?(utterance.speaker, utterance.text)
+                self?.coach?.noteUtterance(utterance)
+            }
+            pipeline.onLanguageScores = { [weak self] speaker, scores in
+                self?.decisions.async { self?.handleScores(speaker: speaker, scores: scores) }
+            }
+            pipeline.onFailure = { [weak self] speaker, message in
+                self?.onWarning?("Trascrizione \(speaker.label) ferma: \(message). Ferma e riavvia l'ascolto.")
+            }
+        }
+        return (me, them)
     }
 
     /// L'audio di sistema passa dalla Registrazione schermo, che macOS a volte mostra

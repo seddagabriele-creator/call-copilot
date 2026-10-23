@@ -57,10 +57,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         session.onStateChange = { [weak self] state in
             DispatchQueue.main.async {
                 self?.statusBar?.render(state: state)
-                if case .listening = state {
+                switch state {
+                case .listening:
                     self?.overlay?.present()
                     self?.screenShare.start()
-                } else {
+                case .paused:
+                    self?.overlay?.dismiss()
+                default:
                     self?.overlay?.dismiss()
                     self?.screenShare.stop()
                 }

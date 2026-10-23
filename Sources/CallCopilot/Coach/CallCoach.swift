@@ -59,6 +59,7 @@ final class CallCoach {
     private var progressPending = false
     private var tickTimer: DispatchSourceTimer?
 
+    private var paused = false
     private var lastMePartial = Date.distantPast
     private var meRunStart: Date?
     private var lastMonologueNudge = Date.distantPast
@@ -72,6 +73,26 @@ final class CallCoach {
     func start() {
         queue.async {
             self.trigger(.start)
+            self.startTick()
+        }
+    }
+
+    /// In pausa niente eventi: né silenzi né monologhi, e nessuna scheda.
+    func pause() {
+        queue.async {
+            self.paused = true
+            self.tickTimer?.cancel()
+            self.tickTimer = nil
+            self.show(nil)
+        }
+    }
+
+    func resume() {
+        queue.async {
+            self.paused = false
+            self.lastAnyPartial = Date()
+            self.meRunStart = nil
+            self.silenceSent = false
             self.startTick()
         }
     }
@@ -148,6 +169,7 @@ final class CallCoach {
     }
 
     private func trigger(_ event: Event) {
+        if paused { return }
         if inFlight {
             if let pending = pendingEvent, pending.priority >= event.priority { return }
             pendingEvent = event

@@ -17,6 +17,7 @@ final class StatusBarController: NSObject {
     private let debriefStatusItem: NSMenuItem
     private let debriefItem: NSMenuItem
     private let toggleItem: NSMenuItem
+    private let pauseItem: NSMenuItem
     private let transcriptItem: NSMenuItem
     private let languageMenu = NSMenu()
     /// Lingua in uso durante l'ascolto (quella rilevata, in modalità automatica).
@@ -33,6 +34,7 @@ final class StatusBarController: NSObject {
         debriefStatusItem = NSMenuItem(title: "Debrief: arriva da solo a fine chiamata", action: nil, keyEquivalent: "")
         debriefItem = NSMenuItem(title: "Apri l'ultimo debrief", action: #selector(StatusBarController.openDebrief), keyEquivalent: "d")
         toggleItem = NSMenuItem(title: "Avvia ascolto", action: #selector(StatusBarController.toggle), keyEquivalent: "")
+        pauseItem = NSMenuItem(title: "Pausa ascolto", action: #selector(StatusBarController.togglePause), keyEquivalent: "")
         transcriptItem = NSMenuItem(title: "Trascrizione nell'overlay", action: #selector(StatusBarController.toggleTranscript), keyEquivalent: "")
         super.init()
 
@@ -50,7 +52,7 @@ final class StatusBarController: NSObject {
 
         let folderItem = NSMenuItem(title: "Apri cartella dati", action: #selector(StatusBarController.openFolder), keyEquivalent: "")
         let quitItem = NSMenuItem(title: "Esci", action: #selector(StatusBarController.quit), keyEquivalent: "q")
-        for menuItem in [toggleItem, prepareItem, transcriptItem, folderItem, helpItem, debriefItem, quitItem] {
+        for menuItem in [toggleItem, pauseItem, prepareItem, transcriptItem, folderItem, helpItem, debriefItem, quitItem] {
             menuItem.target = self
         }
         debriefStatusItem.isEnabled = false
@@ -68,7 +70,7 @@ final class StatusBarController: NSObject {
         menu.items = [
             stateItem, warningItem, helpItem, coachItem, briefItem, debriefStatusItem,
             .separator(),
-            toggleItem, prepareItem, debriefItem, languageItem, transcriptItem, folderItem,
+            toggleItem, pauseItem, prepareItem, debriefItem, languageItem, transcriptItem, folderItem,
             .separator(),
             quitItem,
         ]
@@ -79,6 +81,8 @@ final class StatusBarController: NSObject {
 
     func render(state: ListeningSession.State) {
         let symbol: String
+        switch state {
+        pauseItem.isHidden = true
         switch state {
         case .idle:
             symbol = "waveform"
@@ -95,6 +99,15 @@ final class StatusBarController: NSObject {
             if !sharingLabel.isEmpty { stateItem.title += " · \(sharingLabel)" }
             toggleItem.title = "Ferma ascolto"
             toggleItem.isEnabled = true
+            pauseItem.title = "Pausa ascolto"
+            pauseItem.isHidden = false
+        case .paused:
+            symbol = "pause.circle.fill"
+            stateItem.title = "In pausa"
+            toggleItem.title = "Ferma ascolto"
+            toggleItem.isEnabled = true
+            pauseItem.title = "Riprendi ascolto"
+            pauseItem.isHidden = false
         case .failed(let message):
             symbol = "exclamationmark.triangle"
             stateItem.title = message
@@ -149,11 +162,36 @@ final class StatusBarController: NSObject {
     }
 
     @objc private func toggle() {
-        if session.isRunning {
-            session.stop()
+        if session.isActive {
+            stopListening()
         } else {
             session.start()
         }
+    }
+
+    @objc private func togglePause() {
+        if session.isPaused {
+            session.resume()
+        } else {
+            session.pause()
+        }
+    }
+
+    /// Ferma ascolto: se la chiamata è stata vera, chiede se scrivere il debrief.
+    /// Una prova di venti secondi si chiude e basta.
+    private func stopListening() {
+        guard session.isDebriefWorthIt else {
+            session.stop(debrief: false)
+            return
+        }
+        let alert = NSAlert()
+        alert.messageText = "Vuoi il debrief di questa chiamata?"
+        alert.informativeText = "Opus legge brief, trascrizione e schede e scrive il debrief: ci vuole circa un minuto. Quando è pronto si apre da solo; lo ritrovi con Apri l'ultimo debrief (⌘D) e nella cartella dati."
+        alert.addButton(withTitle: "Sì, scrivilo")
+        alert.addButton(withTitle: "No, ferma e basta")
+        NSApp.activate(ignoringOtherApps: true)
+        let wantsDebrief = alert.runModal() == .alertFirstButtonReturn
+        session.stop(debrief: wantsDebrief)
     }
 
     @objc private func prepareBrief() {
@@ -173,7 +211,7 @@ final class StatusBarController: NSObject {
         Settings.languageCode = code
         refreshLanguageMenu()
         Log.info("Lingua predefinita: \(Settings.languageName(for: code))")
-        if session.isRunning {
+        if session.isActive {
             session.stop(debrief: false)
             session.start()
         }
