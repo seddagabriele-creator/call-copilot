@@ -22,7 +22,7 @@ enum CopilotError: LocalizedError {
         case .localeUnavailable(let language):
             return "Riconoscimento vocale non disponibile per \(language) su questo Mac."
         case .onDeviceUnavailable(let language):
-            return "Modello \(language) non scaricato: Impostazioni di Sistema → Tastiera → Dettatura → Lingue, aggiungi \(language), poi Riprova."
+            return "Modello \(language) non scaricato: Impostazioni di Sistema → Accessibilità → Controllo vocale, attivalo, scegli \(language) in Lingua e aspetta la fine del download; poi Esci e riapri l'app."
         case .noDisplay:
             return "Nessuno schermo da cui catturare l'audio di sistema."
         case .noMicrophone:

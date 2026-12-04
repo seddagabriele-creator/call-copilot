@@ -8,14 +8,12 @@ import SwiftUI
 final class OverlayPanel: NSPanel {
     private let model = OverlayModel()
     private let hostingView: NSHostingView<OverlayView>
-    private let container: HoverView
     /// Angolo in alto a sinistra scelto dall'utente trascinando; nil = sotto la webcam.
     private var customTopLeft: NSPoint?
     private var relayingOut = false
 
     init() {
         hostingView = NSHostingView(rootView: OverlayView(model: model))
-        container = HoverView(model: model)
         super.init(
             contentRect: NSRect(x: 0, y: 0, width: Config.overlayWidth, height: Config.overlayHeight),
             styleMask: [.borderless, .nonactivatingPanel],
@@ -32,10 +30,10 @@ final class OverlayPanel: NSPanel {
         ignoresMouseEvents = true
         hidesOnDeactivate = false
         isReleasedWhenClosed = false
-        contentView = container
-        hostingView.frame = container.bounds
-        hostingView.autoresizingMask = [.width, .height]
-        container.addSubview(hostingView)
+        contentView = hostingView
+        // Il mouse sopra la scheda lo sente la finestra stessa (mouseEntered/mouseExited):
+        // un contenitore in più si disegnava nero sulla finestra trasparente.
+        hostingView.addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: self, userInfo: nil))
         NotificationCenter.default.addObserver(self, selector: #selector(didMove), name: NSWindow.didMoveNotification, object: self)
         relayout()
     }
@@ -93,6 +91,9 @@ final class OverlayPanel: NSPanel {
         performDrag(with: event)
     }
 
+    override func mouseEntered(with event: NSEvent) { model.hovering = true }
+    override func mouseExited(with event: NSEvent) { model.hovering = false }
+
     @objc private func didMove() {
         guard !relayingOut else { return }
         customTopLeft = NSPoint(x: frame.minX, y: frame.maxY)
@@ -114,27 +115,4 @@ final class OverlayPanel: NSPanel {
         ignoresMouseEvents = !model.hasContent
         if !model.hasContent { model.hovering = false }
     }
-}
-
-/// Sente il mouse sopra la scheda e lo dice al modello. I click li lascia passare alla
-/// finestra, che si fa trascinare.
-private final class HoverView: NSView {
-    private let model: OverlayModel
-
-    init(model: OverlayModel) {
-        self.model = model
-        super.init(frame: .zero)
-    }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("init(coder:) non supportato") }
-
-    override func updateTrackingAreas() {
-        super.updateTrackingAreas()
-        trackingAreas.forEach(removeTrackingArea)
-        addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: self, userInfo: nil))
-    }
-
-    override func mouseEntered(with event: NSEvent) { model.hovering = true }
-    override func mouseExited(with event: NSEvent) { model.hovering = false }
 }
