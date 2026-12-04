@@ -42,6 +42,9 @@ final class ListeningSession {
     /// In ascolto o in pausa: c'è una chiamata aperta.
     var isActive: Bool { isRunning || isPaused }
 
+    /// C'è un brief: a fine chiamata si parla di debrief, altrimenti di resoconto.
+    var hasBrief: Bool { currentBrief != nil }
+
     /// Vale la pena chiedere il debrief? Solo per una chiamata vera.
     var isDebriefWorthIt: Bool {
         guard let store else { return false }

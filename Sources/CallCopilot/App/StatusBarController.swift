@@ -184,8 +184,13 @@ final class StatusBarController: NSObject {
             return
         }
         let alert = NSAlert()
-        alert.messageText = "Vuoi il debrief di questa chiamata?"
-        alert.informativeText = "Opus legge brief, trascrizione e schede e scrive il debrief: ci vuole circa un minuto. Quando è pronto si apre da solo; lo ritrovi con Apri l'ultimo debrief (⌘D) e nella cartella dati."
+        if session.hasBrief {
+            alert.messageText = "Vuoi il debrief di questa chiamata?"
+            alert.informativeText = "Opus legge brief, trascrizione e schede e scrive il debrief: ci vuole circa un minuto. Quando è pronto si apre da solo; lo ritrovi con Apri l'ultimo debrief (⌘D) e nella cartella dati."
+        } else {
+            alert.messageText = "Vuoi il resoconto di questa chiamata?"
+            alert.informativeText = "Senza brief, Opus legge la trascrizione e scrive cosa è stato detto e deciso, cosa resta da fare e una bozza di follow-up; ci vuole circa un minuto. Quando è pronto si apre da solo; lo ritrovi con Apri l'ultimo debrief (⌘D) e nella cartella dati."
+        }
         alert.addButton(withTitle: "Sì, scrivilo")
         alert.addButton(withTitle: "No, ferma e basta")
         NSApp.activate(ignoringOtherApps: true)

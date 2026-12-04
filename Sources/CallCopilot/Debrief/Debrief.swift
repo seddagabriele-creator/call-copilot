@@ -137,8 +137,11 @@ enum DebriefBuilder {
         return seconds >= Config.debriefMinSeconds && utterances.count >= Config.debriefMinUtterances && theirs > 0
     }
 
+    /// Con il brief, il debrief giudica la chiamata contro quello che era stato preparato.
+    /// Senza, è un resoconto: cosa è stato detto e deciso, cosa resta da fare, e il
+    /// feedback solo se la trascrizione da sola mostra qualcosa di concreto.
     static func build(brief: Brief?, store: TranscriptStore, cards: [String], startedAt: Date) async throws -> Debrief {
-        guard let prompt = Resources.prompt("debrief") else {
+        guard let prompt = Resources.prompt(brief == nil ? "resoconto" : "debrief") else {
             throw ClaudeError.failed("prompt del debrief non trovato nell'app")
         }
         let name = Settings.userName
@@ -148,11 +151,11 @@ enum DebriefBuilder {
         var input = ""
         if let brief {
             input += "# Brief della chiamata (\(brief.kind.title), \(Settings.languageName(for: brief.languageCode)))\n\n\(brief.body)\n\n"
-        } else {
-            input += "# Brief\n\nNessun brief: la chiamata è stata solo trascritta. Salta i punti che dipendono dal brief.\n\n"
         }
-        input += "# Trascrizione (IO = \(name), LORO = l'altra parte)\n\n\(transcript)\n\n"
-        input += "# Schede mostrate a \(name) durante la chiamata\n\n" + (cards.isEmpty ? "Nessuna." : cards.joined(separator: "\n")) + "\n"
+        input += "# Trascrizione (IO = \(name), LORO = l'altra parte)\n\n\(transcript)\n"
+        if brief != nil {
+            input += "\n# Schede mostrate a \(name) durante la chiamata\n\n" + (cards.isEmpty ? "Nessuna." : cards.joined(separator: "\n")) + "\n"
+        }
 
         let text = try await ClaudeOneShot.run(
             systemPrompt: system,
