@@ -5,7 +5,7 @@ final class OverlayModel: ObservableObject {
     @Published var me = ""
     @Published var them = ""
     @Published var showTranscript = Settings.showTranscriptInOverlay
-    /// Mouse sopra la scheda: sfondo via, resta il testo.
+    /// Mouse sopra la scheda: sfondo via, resta il testo, i click passano sotto.
     @Published var hovering = false
 
     var hasContent: Bool { card != nil || showTranscript }
@@ -42,7 +42,7 @@ struct OverlayView: View {
         )
         .animation(.easeOut(duration: 0.15), value: model.hovering)
         .opacity(isEmpty ? 0 : 1)
-        // Il mouse lo gestisce la finestra (trascinamento, doppio click): SwiftUI non lo tocca.
+        // Il mouse lo gestisce la finestra (trascinamento con ⌥, doppio click): SwiftUI non lo tocca.
         .allowsHitTesting(false)
     }
 

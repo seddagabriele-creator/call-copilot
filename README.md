@@ -72,7 +72,7 @@ Packaging/            Info.plist dell'app
 scripts/              bundle.sh (compila e impacchetta), run.sh (compila e avvia)
 docs/SPEC.md          requisiti, architettura, fasi
 docs/NUDGES.md        regole dei suggerimenti: tipi, trigger, limiti, formato
-docs/briefs/          template del brief per i tre casi
+docs/briefs/          template del brief per i quattro tipi di chiamata
 prompts/brief.md      Opus: dal racconto al brief
 prompts/live.md       Sonnet: il coach in diretta
 prompts/debrief.md    Opus: riepilogo, feedback, memoria

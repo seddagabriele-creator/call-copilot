@@ -15,7 +15,7 @@ In Markdown, in quest'ordine, senza introduzioni e senza premesse:
 3. **Cosa ha funzionato**: fino a tre cose, con la citazione.
 4. **Cosa cambiare**: fino a tre cose, concrete, ciascuna con la citazione e la versione migliore. Niente consigli generici ("sii più sicuro").
 5. **Il brief**: cosa c'era e non ha detto (con gli id, se contava); cosa gli hanno chiesto che nel brief non c'era, da aggiungere la prossima volta.
-6. **Specifico per il tipo di chiamata**: colloquio → le due risposte da preparare meglio, riscritte, e cosa inviare o chiedere dopo; vendita → obiezioni e come sono state gestite, segnali di acquisto o di freno, bozza del follow-up (al massimo 120 parole, con la sua voce); riunione → decisioni prese, chi fa cosa entro quando, punti rimasti aperti.
+6. **Specifico per il tipo di chiamata**: colloquio → le due risposte da preparare meglio, riscritte, e cosa inviare o chiedere dopo; vendita → obiezioni e come sono state gestite, segnali di acquisto o di freno, bozza del follow-up (al massimo 120 parole, con la sua voce); riunione → decisioni prese, chi fa cosa entro quando, punti rimasti aperti; generico → cosa è stato ottenuto rispetto all'obiettivo del brief, impegni presi da ciascuno, cosa fare adesso.
 7. **Le schede in diretta**: quante, quali sono state usate, quali erano inutili o sbagliate. Sii severo con l'assistente: serve a migliorarlo.
 8. **Memoria** (al massimo sei righe): fatti stabili su persona o azienda che servono alla prossima chiamata, con la data. Niente giudizi.
 

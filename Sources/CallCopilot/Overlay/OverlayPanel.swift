@@ -3,14 +3,16 @@ import SwiftUI
 
 /// Striscia sempre in primo piano sopra la webcam. Non prende il focus e non compare
 /// nella condivisione schermo. L'altezza segue il contenuto: una scheda, o niente.
-/// Con il mouse sopra lo sfondo sparisce e resta il testo, per leggere quello che c'è
-/// dietro; si trascina dove si vuole, un doppio click la riporta al suo posto.
+/// Con il mouse sopra lo sfondo sparisce, resta il testo, e i click arrivano a quello
+/// che c'è dietro. Tenendo premuto ⌥ la scheda torna afferrabile: si trascina dove si
+/// vuole, un doppio click la riporta al suo posto.
 final class OverlayPanel: NSPanel {
     private let model = OverlayModel()
     private let hostingView: NSHostingView<OverlayView>
     /// Angolo in alto a sinistra scelto dall'utente trascinando; nil = sotto la webcam.
     private var customTopLeft: NSPoint?
     private var relayingOut = false
+    private var mouseTimer: Timer?
 
     init() {
         hostingView = NSHostingView(rootView: OverlayView(model: model))
@@ -31,9 +33,6 @@ final class OverlayPanel: NSPanel {
         hidesOnDeactivate = false
         isReleasedWhenClosed = false
         contentView = hostingView
-        // Il mouse sopra la scheda lo sente la finestra stessa (mouseEntered/mouseExited):
-        // un contenitore in più si disegnava nero sulla finestra trasparente.
-        hostingView.addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: self, userInfo: nil))
         NotificationCenter.default.addObserver(self, selector: #selector(didMove), name: NSWindow.didMoveNotification, object: self)
         relayout()
     }
@@ -51,12 +50,16 @@ final class OverlayPanel: NSPanel {
         guard !hiddenForSharing else { return }
         relayout()
         orderFrontRegardless()
+        startMouseWatch()
     }
 
     func dismiss() {
         wantsToBeVisible = false
         model.card = nil
         model.hovering = false
+        mouseTimer?.invalidate()
+        mouseTimer = nil
+        ignoresMouseEvents = true
         orderOut(nil)
     }
 
@@ -81,7 +84,8 @@ final class OverlayPanel: NSPanel {
 
     // MARK: Mouse
 
-    /// Un click trascina la scheda; un doppio click la riporta sotto la webcam.
+    /// La finestra riceve i click solo con ⌥ premuto (vedi `updateMouse`): un click
+    /// trascina la scheda, un doppio click la riporta sotto la webcam.
     override func mouseDown(with event: NSEvent) {
         if event.clickCount == 2 {
             customTopLeft = nil
@@ -91,8 +95,24 @@ final class OverlayPanel: NSPanel {
         performDrag(with: event)
     }
 
-    override func mouseEntered(with event: NSEvent) { model.hovering = true }
-    override func mouseExited(with event: NSEvent) { model.hovering = false }
+    private func startMouseWatch() {
+        guard mouseTimer == nil else { return }
+        let timer = Timer(timeInterval: Config.overlayMousePollSeconds, repeats: true) { [weak self] _ in
+            self?.updateMouse()
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        mouseTimer = timer
+    }
+
+    /// Mouse sopra la scheda: sfondo via e click che passano a quello che c'è dietro.
+    /// Con ⌥ premuto la scheda resta piena e prende i click, per spostarla.
+    private func updateMouse() {
+        let inside = isVisible && model.hasContent && frame.contains(NSEvent.mouseLocation)
+        let grabbing = inside && NSEvent.modifierFlags.contains(.option)
+        let hovering = inside && !grabbing
+        if model.hovering != hovering { model.hovering = hovering }
+        if ignoresMouseEvents == grabbing { ignoresMouseEvents = !grabbing }
+    }
 
     @objc private func didMove() {
         guard !relayingOut else { return }
@@ -111,8 +131,6 @@ final class OverlayPanel: NSPanel {
         let topLeft = customTopLeft ?? NSPoint(x: area.midX - Config.overlayWidth / 2, y: area.maxY - Config.overlayTopInset)
         let frame = NSRect(x: topLeft.x, y: topLeft.y - height, width: Config.overlayWidth, height: height)
         setFrame(frame, display: true)
-        // Vuota, la striscia non deve intercettare i click destinati a quello che c'è sotto.
-        ignoresMouseEvents = !model.hasContent
-        if !model.hasContent { model.hovering = false }
+        updateMouse()
     }
 }
