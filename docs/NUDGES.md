@@ -17,7 +17,7 @@ Una scheda è l'unica cosa che l'utente vede in chiamata: sopra, con l'etichetta
 ## Regole per il modello
 
 1. `none` è la risposta più frequente. In dubbio, `none`.
-2. La forma delle righe la decide il tipo di chiamata (`prompts/live-<tipo>.md`): nel colloquio frasi intere da dire così come sono (25-45 parole, con la prova dal brief); nella chiamata commerciale e nella riunione interna spunti da 5 a 12 parole, concetto e numero, che l'utente mette nel suo discorso. Sempre in prima persona, sempre dal brief, sempre con un punto in fondo.
+2. La forma delle righe la decide il tipo di chiamata (`prompts/live-<tipo>.md`): nel colloquio frasi intere da dire così come sono (25-45 parole, con la prova dal brief); nella chiamata commerciale e nella riunione interna spunti da 5 a 12 parole, concetto e numero, che l'utente mette nel suo discorso; nel tipo generico la forma la detta il brief, e in mancanza si adatta al momento. Sempre in prima persona, sempre dal brief, sempre con un punto in fondo.
 3. Nella lingua in cui si sta parlando. Se non è la lingua madre dell'utente: frasi corte, parole comuni, niente modi di dire. Semplice e corretto batte brillante.
 4. Mai inventare fatti, numeri o nomi che non siano nel brief o nella trascrizione. Se manca un dato concreto (quanti siete, quanto costa), quella riga non si scrive: niente buchi con "…". Se la domanda è aperta (perché voi, cosa faresti) e il brief non la copre, il modello costruisce comunque la risposta con quello che ha, segnandola con `~`.
 5. La domanda è il momento: una domanda che tocca il brief produce subito un `ricorda`, senza aspettare la risposta. Una domanda che il brief non copre (a sorpresa, di ragionamento, sul CV) produce lo stesso una scheda, con le frasi improvvisate segnate da `~`: l'utente le vede in un altro stile (tonde, corsive, color pesca) e le usa come traccia.
@@ -37,7 +37,7 @@ Una scheda è l'unica cosa che l'utente vede in chiamata: sopra, con l'etichetta
 
 Finché l'altra parte non ha detto niente la chiamata non è cominciata: né `fine_turno_io` né `silenzio`, e la scheda di apertura resta senza limite di tempo.
 
-A ogni evento il modello riceve le battute nuove, le ultime schede già mostrate, la scheda a schermo (se c'è) e l'evento. Dopo le regole generali il prompt ha una sezione per il tipo di chiamata (`prompts/live-colloquio.md`, `live-vendita.md`, `live-team.md`); il brief, se dà istruzioni esplicite al coach, vince su entrambe.
+A ogni evento il modello riceve le battute nuove, le ultime schede già mostrate, la scheda a schermo (se c'è) e l'evento. Dopo le regole generali il prompt ha una sezione per il tipo di chiamata (`prompts/live-colloquio.md`, `live-vendita.md`, `live-team.md`, `live-generico.md`); il brief, se dà istruzioni esplicite al coach, vince su entrambe.
 
 ## Formato di risposta
 

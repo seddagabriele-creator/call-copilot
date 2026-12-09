@@ -1,7 +1,7 @@
 import Foundation
 
 enum BriefKind: String, CaseIterable, Identifiable {
-    case colloquio, vendita, team
+    case colloquio, vendita, team, generico
 
     var id: String { rawValue }
 
@@ -10,6 +10,7 @@ enum BriefKind: String, CaseIterable, Identifiable {
         case .colloquio: return "Colloquio di lavoro"
         case .vendita: return "Chiamata commerciale"
         case .team: return "Riunione interna"
+        case .generico: return "Assistente generico"
         }
     }
 }

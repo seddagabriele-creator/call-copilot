@@ -69,6 +69,9 @@ enum Config {
     static let overlayWidth: CGFloat = 480
     static let overlayHeight: CGFloat = 64
     static let overlayTopInset: CGFloat = 8
+    /// Ogni quanto la scheda controlla se il mouse le sta sopra. I click la attraversano,
+    /// quindi la finestra non riceve eventi del mouse: la posizione va letta a intervalli.
+    static let overlayMousePollSeconds: TimeInterval = 0.1
 
     // Coach (fase 2)
     /// Modelli di Claude Code: alias, così seguono l'abbonamento.
