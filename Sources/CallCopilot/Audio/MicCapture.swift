@@ -85,6 +85,14 @@ final class MicCapture: AudioSource {
                 Log.info("Cancellazione dell'eco non modificabile: \(error.localizedDescription)")
             }
         }
+        if input.isVoiceProcessingEnabled {
+            // La cancellazione dell'eco, di suo, abbassa tutto l'altro audio del Mac
+            // (pensata per le app di chiamata): qui l'altro audio è la chiamata stessa.
+            input.voiceProcessingOtherAudioDuckingConfiguration = AVAudioVoiceProcessingOtherAudioDuckingConfiguration(
+                enableAdvancedDucking: false,
+                duckingLevel: .min
+            )
+        }
         let native = input.outputFormat(forBus: 0)
         guard native.sampleRate > 0, native.channelCount > 0 else { throw CopilotError.noMicrophone }
         // Il riconoscitore vuole audio mono: con la cancellazione dell'eco (e con certi
