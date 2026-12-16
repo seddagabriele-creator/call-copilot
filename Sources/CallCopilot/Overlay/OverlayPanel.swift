@@ -34,6 +34,7 @@ final class OverlayPanel: NSPanel {
         isReleasedWhenClosed = false
         contentView = hostingView
         NotificationCenter.default.addObserver(self, selector: #selector(didMove), name: NSWindow.didMoveNotification, object: self)
+        NotificationCenter.default.addObserver(self, selector: #selector(screensChanged), name: NSApplication.didChangeScreenParametersNotification, object: nil)
         relayout()
     }
 
@@ -119,10 +120,28 @@ final class OverlayPanel: NSPanel {
         customTopLeft = NSPoint(x: frame.minX, y: frame.maxY)
     }
 
-    /// In alto al centro dello schermo principale, cioè sotto la webcam, oppure dove
+    /// Schermi collegati o scollegati: la scheda torna sotto la webcam. Una posizione
+    /// scelta a mano resta solo se è ancora dentro uno schermo.
+    @objc private func screensChanged() {
+        if let point = customTopLeft, !NSScreen.screens.contains(where: { $0.frame.contains(point) }) {
+            customTopLeft = nil
+        }
+        relayout()
+    }
+
+    /// Lo schermo del Mac, quello con la webcam; con il portatile chiuso, il principale.
+    private var webcamScreen: NSScreen? {
+        let builtIn = NSScreen.screens.first { screen in
+            guard let number = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber else { return false }
+            return CGDisplayIsBuiltin(number.uint32Value) != 0
+        }
+        return builtIn ?? NSScreen.main ?? NSScreen.screens.first
+    }
+
+    /// In alto al centro dello schermo del Mac, cioè sotto la webcam, oppure dove
     /// l'utente l'ha trascinata; il bordo superiore resta fermo, l'altezza segue il contenuto.
     private func relayout() {
-        guard let screen = NSScreen.main ?? NSScreen.screens.first else { return }
+        guard let screen = webcamScreen else { return }
         relayingOut = true
         defer { relayingOut = false }
         let size = hostingView.fittingSize

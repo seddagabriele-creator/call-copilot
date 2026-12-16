@@ -114,7 +114,7 @@ Consumo atteso: ~80 richieste piccole per ora di chiamata, con prefisso in cache
 
 ## 8. Overlay
 
-- Scheda larga ~480 pt, ancorata al bordo superiore dello schermo in corrispondenza della webcam (centrata); l'altezza segue il contenuto: etichetta del tipo, da due a cinque frasi, una frase extra in corsivo.
+- Scheda larga ~480 pt, ancorata al bordo superiore dello schermo del Mac in corrispondenza della webcam (centrata), anche con un monitor esterno collegato; con il portatile chiuso va sullo schermo principale; l'altezza segue il contenuto: etichetta del tipo, da due a cinque frasi, una frase extra in corsivo.
 - Alto contrasto, sfondo scuro semitrasparente, colore per tipo (vedi `docs/NUDGES.md`).
 - Resta finché il coach non la toglie (`clear`) o la sostituisce: nelle chiamate vere arriva una domanda e poi si parla a lungo, le frasi devono restare finché non sono dette o il tema cambia. Mentre l'utente risponde, l'evento `fine_turno_io` fa togliere le frasi già dette. Rete di sicurezza: 4 minuti (non per la scheda di apertura). Quando non c'è niente da dire, non si vede niente.
 - Con il mouse sopra, lo sfondo sparisce e resta il testo: si legge quello che c'è dietro, e i click la attraversano: si lavora sulla finestra sotto come se la scheda non ci fosse. Tenendo premuto ⌥ torna piena e afferrabile: si trascina dove si vuole; un doppio click (sempre con ⌥) la riporta sotto la webcam.
