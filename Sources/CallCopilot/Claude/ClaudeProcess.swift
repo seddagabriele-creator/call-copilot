@@ -93,6 +93,10 @@ enum ClaudeOneShot {
 
 /// Una conversazione che resta aperta per tutta la chiamata: `claude -p` in modalità
 /// stream-json, un messaggio per evento, un turno alla volta.
+///
+/// Claude Code chiude il turno (`result`) qualche secondo dopo che il testo della
+/// risposta è completo: chi ha fretta passa `early` a `send` e riceve il testo appena
+/// arriva; il turno successivo parte comunque solo dopo `result`.
 final class ClaudeSession {
     private let process = Process()
     private let input = Pipe()
@@ -104,15 +108,24 @@ final class ClaudeSession {
     private var timeoutItem: DispatchWorkItem?
     /// Risposte di turni già scaduti, da ignorare quando arrivano.
     private var staleResults = 0
+    /// Chi vuole la risposta appena il testo è completo: restituisce vero se gli basta.
+    private var early: ((String) -> Bool)?
+    private var earlyDelivered = false
+    private var turnText = ""
     private let turnTimeout: TimeInterval
     private(set) var sessionId: String?
     private(set) var lastTurnSeconds: Double = 0
 
-    init(systemPrompt: String, model: String, turnTimeout: TimeInterval = Config.claudeTurnTimeoutSeconds) throws {
+    var isRunning: Bool { process.isRunning }
+
+    /// `lean`: solo il modello e il prompt. Niente strumenti, server MCP, comandi,
+    /// impostazioni o hook dell'utente: meno testo a ogni richiesta, e niente che possa
+    /// allungare un turno.
+    init(systemPrompt: String, model: String, turnTimeout: TimeInterval = Config.claudeTurnTimeoutSeconds, lean: Bool = false) throws {
         guard let binary = ClaudeCodeLocator.find() else { throw ClaudeError.notInstalled }
         self.turnTimeout = turnTimeout
         process.executableURL = URL(fileURLWithPath: binary)
-        process.arguments = [
+        var arguments = [
             "-p",
             "--model", model,
             "--input-format", "stream-json",
@@ -120,6 +133,16 @@ final class ClaudeSession {
             "--verbose",
             "--system-prompt", systemPrompt,
         ]
+        if lean {
+            arguments += [
+                "--tools", "",
+                "--strict-mcp-config",
+                "--disable-slash-commands",
+                "--setting-sources", "",
+                "--no-session-persistence",
+            ]
+        }
+        process.arguments = arguments
         process.environment = ClaudeCodeLocator.environment()
         process.standardInput = input
         process.standardOutput = output
@@ -139,11 +162,12 @@ final class ClaudeSession {
             self?.queue.async { self?.handleTermination(finished.terminationStatus) }
         }
         try process.run()
-        Log.info("Sessione Claude Code (\(model)) avviata")
+        Log.info("Sessione Claude Code (\(model)\(lean ? ", leggera" : "")) avviata")
     }
 
-    /// Un turno: manda il messaggio e aspetta il testo finale della risposta.
-    func send(_ text: String) async throws -> String {
+    /// Un turno: manda il messaggio e aspetta la chiusura del turno. Con `early`, il
+    /// testo della risposta viene consegnato anche prima, appena è completo.
+    func send(_ text: String, early: ((String) -> Bool)? = nil) async throws -> String {
         try await withCheckedThrowingContinuation { continuation in
             queue.async {
                 guard self.pending == nil else {
@@ -161,6 +185,9 @@ final class ClaudeSession {
                 }
                 data.append(0x0A)
                 self.pending = continuation
+                self.early = early
+                self.earlyDelivered = false
+                self.turnText = ""
                 self.input.fileHandleForWriting.write(data)
                 let item = DispatchWorkItem { [weak self] in
                     guard let self, self.pending != nil else { return }
@@ -195,6 +222,10 @@ final class ClaudeSession {
               let object = try? JSONSerialization.jsonObject(with: line) as? [String: Any],
               let type = object["type"] as? String else { return }
         if let id = object["session_id"] as? String { sessionId = id }
+        if type == "assistant" {
+            handleAssistant(object)
+            return
+        }
         guard type == "result" else { return }
         if staleResults > 0 {
             staleResults -= 1
@@ -210,6 +241,19 @@ final class ClaudeSession {
             continuation?.resume(throwing: ClaudeError.failed(String(text.prefix(300))))
         } else {
             continuation?.resume(returning: text)
+        }
+    }
+
+    /// Il testo della risposta, prima che il turno si chiuda. Non per i turni scaduti.
+    private func handleAssistant(_ object: [String: Any]) {
+        guard staleResults == 0, pending != nil, !earlyDelivered, let early,
+              let message = object["message"] as? [String: Any],
+              let content = message["content"] as? [[String: Any]] else { return }
+        for block in content where block["type"] as? String == "text" {
+            turnText += block["text"] as? String ?? ""
+        }
+        if !turnText.isEmpty, early(turnText) {
+            earlyDelivered = true
         }
     }
 

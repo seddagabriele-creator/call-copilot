@@ -30,6 +30,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         session.onCard = { [weak overlay] card in
             DispatchQueue.main.async { overlay?.update(card: card) }
         }
+        session.onCoachTrouble = { [weak overlay] trouble in
+            DispatchQueue.main.async { overlay?.update(notice: trouble) }
+        }
         session.onCoachStatus = { [weak statusBar] status in
             DispatchQueue.main.async { statusBar?.setCoachStatus(status) }
         }

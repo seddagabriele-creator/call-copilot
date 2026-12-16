@@ -93,7 +93,14 @@ enum Config {
     /// Modelli di Claude Code: alias, così seguono l'abbonamento.
     static let claudeLiveModel = "sonnet"
     static let claudeBriefModel = "opus"
-    static let claudeTurnTimeoutSeconds: TimeInterval = 45
+    /// In diretta una risposta arriva in pochi secondi: oltre questo è persa, si riprova.
+    static let claudeTurnTimeoutSeconds: TimeInterval = 20
+    /// Dopo tanti errori di fila la sessione Claude Code si riapre da capo…
+    static let coachRestartAfterFailures = 2
+    /// …non più di tante volte per chiamata.
+    static let coachMaxRestarts = 5
+    /// Le ultime battute che una sessione riaperta rilegge per riprendere il filo.
+    static let coachRecapLines = 60
     static let claudeBriefTimeoutSeconds: TimeInterval = 240
     /// Ogni quanto il coach controlla i silenzi.
     static let coachTickSeconds: TimeInterval = 5
@@ -104,7 +111,7 @@ enum Config {
     /// Quante schede già mostrate Claude rivede a ogni evento, per non ripetersi.
     static let shownCardsInContext = 8
     /// Una scheda resta finché il coach non la toglie o la sostituisce; questo è solo
-    /// il limite di sicurezza, se Claude non risponde più.
+    /// il limite di sicurezza, se Claude non risponde più: conta dall'ultima risposta.
     static let cardMaxVisibleSeconds: TimeInterval = 240
     /// Una scheda identica a una già mostrata entro questo tempo viene scartata.
     static let cardDedupSeconds: TimeInterval = 300

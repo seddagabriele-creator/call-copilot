@@ -8,7 +8,10 @@ final class OverlayModel: ObservableObject {
     /// Mouse sopra la scheda: sfondo via, resta il testo, i click passano sotto.
     @Published var hovering = false
 
-    var hasContent: Bool { card != nil || showTranscript }
+    /// Claude non risponde: una riga piccola, così l'assenza di schede non è ambigua.
+    @Published var notice: String?
+
+    var hasContent: Bool { card != nil || showTranscript || notice != nil }
 }
 
 /// La scheda del coach sopra la webcam e, se attivo, le ultime battute di ciascuna voce.
@@ -16,13 +19,18 @@ final class OverlayModel: ObservableObject {
 struct OverlayView: View {
     @ObservedObject var model: OverlayModel
 
-    private var isEmpty: Bool { model.card == nil && !model.showTranscript }
+    private var isEmpty: Bool { !model.hasContent }
     private var border: Color { model.card?.kind == .attenzione ? Theme.red : Theme.orange }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if let card = model.card {
                 CardView(card: card)
+            }
+            if let notice = model.notice {
+                Text(notice)
+                    .font(Theme.body(11, weight: .bold))
+                    .foregroundColor(Theme.red)
             }
             if model.showTranscript {
                 VStack(alignment: .leading, spacing: 3) {
