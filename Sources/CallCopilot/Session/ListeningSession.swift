@@ -198,7 +198,10 @@ final class ListeningSession {
     /// I due flussi, microfono e audio di sistema, collegati a trascrizione e coach.
     private func makePipelines(mode: StreamPipeline.LanguageMode, store: TranscriptStore) throws -> (StreamPipeline, StreamPipeline) {
         let me = try StreamPipeline(speaker: .me, source: MicCapture(), language: mode)
-        let them = try StreamPipeline(speaker: .them, source: SystemAudioCapture(), language: mode)
+        let systemAudio = SystemAudioCapture()
+        // Il flusso riparte da solo; il menu lo dice solo se non ci riesce subito.
+        systemAudio.onWarning = { [weak self] warning in self?.onWarning?(warning) }
+        let them = try StreamPipeline(speaker: .them, source: systemAudio, language: mode)
         for pipeline in [me, them] {
             pipeline.onPartial = { [weak self] speaker, text in
                 self?.onPartial?(speaker, text)

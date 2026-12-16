@@ -49,7 +49,7 @@ enum Config {
     /// Errori più distanti di così non si sommano: nei silenzi lunghi qualche errore è normale.
     static let recognitionErrorWindowSeconds: TimeInterval = 30
 
-    // Audio di sistema
+    // Microfono e audio di sistema
     /// Microfono senza buffer per più di tanto = motore morto: si riavvia.
     static let micWatchdogSeconds: TimeInterval = 10
     /// Il motore audio a volte non parte al primo colpo (cuffie Bluetooth che si
@@ -59,6 +59,22 @@ enum Config {
     static let micStartRetrySeconds: TimeInterval = 0.8
     static let systemAudioSampleRate = 48_000
     static let systemAudioChannels = 1
+    /// Audio di sistema senza campioni per più di tanto = flusso morto: si riavvia.
+    static let systemAudioWatchdogSeconds: TimeInterval = 10
+    /// Ripartenze di fila per mancanza di campioni; poi si aspetta che tornino da soli.
+    static let systemAudioMaxIdleRestarts = 3
+    /// Dopo un cambio di schermi (monitor, risveglio) si aspetta che si assestino…
+    static let systemAudioScreenChangeSettleSeconds: TimeInterval = 2
+    /// …e il flusso si considera vivo se l'ultimo campione è più recente di così.
+    static let systemAudioFlowingSeconds: TimeInterval = 3
+    /// Ripartenza: la prima attesa tra due tentativi, che raddoppia fino al massimo.
+    /// Si riprova finché l'ascolto è attivo.
+    static let systemAudioRestartFirstDelaySeconds: TimeInterval = 0.5
+    static let systemAudioRestartMaxDelaySeconds: TimeInterval = 10
+    /// Dopo tanti tentativi falliti compare l'avviso nel menu…
+    static let systemAudioRestartWarnAfterAttempts = 4
+    /// …e nel log finisce un tentativo ogni tanti.
+    static let systemAudioRestartLogEveryAttempts = 10
 
     // Microfono
     /// Cancellazione dell'eco di Apple (voice processing): senza cuffie toglie

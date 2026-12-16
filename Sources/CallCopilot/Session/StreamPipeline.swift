@@ -56,17 +56,16 @@ final class StreamPipeline {
                 }
             }
         }
-        if let mic = source as? MicCapture {
-            // Dispositivo cambiato: il formato dell'audio può essere diverso, la
-            // richiesta in corso si chiude e se ne apre una nuova con il formato nuovo.
-            mic.onRestart = { [weak self] in
-                guard let self else { return }
-                self.queue.async {
-                    if self.detector.hasOpenTurn {
-                        self.detector.finishTurn() // → onUtterance → restart
-                    } else {
-                        self.transcriber?.restart()
-                    }
+        // Sorgente ripartita (dispositivo cambiato, flusso di sistema interrotto): il
+        // formato dell'audio può essere diverso e c'è stato un buco. La richiesta in
+        // corso si chiude e se ne apre una nuova.
+        source.onRestart = { [weak self] in
+            guard let self else { return }
+            self.queue.async {
+                if self.detector.hasOpenTurn {
+                    self.detector.finishTurn() // → onUtterance → restart
+                } else {
+                    self.transcriber?.restart()
                 }
             }
         }
