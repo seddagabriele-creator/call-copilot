@@ -56,6 +56,7 @@ final class OverlayPanel: NSPanel {
     func dismiss() {
         wantsToBeVisible = false
         model.card = nil
+        model.notice = nil
         model.hovering = false
         mouseTimer?.invalidate()
         mouseTimer = nil
@@ -74,6 +75,12 @@ final class OverlayPanel: NSPanel {
     func update(card: Card?) {
         model.card = card
         if card == nil { model.hovering = false }
+        relayout()
+    }
+
+    /// Avviso di servizio (Claude non risponde), o nil quando rientra.
+    func update(notice: String?) {
+        model.notice = notice
         relayout()
     }
 

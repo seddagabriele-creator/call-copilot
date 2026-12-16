@@ -19,6 +19,8 @@ final class ListeningSession {
     var onLanguageChange: ((String) -> Void)?
     var onCard: ((Card?) -> Void)?
     var onCoachStatus: ((String) -> Void)?
+    /// Claude non risponde (testo per l'overlay) o ha ripreso (nil).
+    var onCoachTrouble: ((String?) -> Void)?
     /// Avviso non bloccante (es. audio di sistema assente); nil quando rientra.
     var onWarning: ((String?) -> Void)?
     /// Il debrief a fine chiamata: stato per il menu, poi il debrief pronto.
@@ -119,6 +121,7 @@ final class ListeningSession {
         coach?.stop()
         coach = nil
         onCard?(nil)
+        onCoachTrouble?(nil)
         stopPipelines()
         self.store = nil
         onWarning?(nil)
@@ -260,12 +263,17 @@ final class ListeningSession {
         }
         system = system.replacingOccurrences(of: "{{NOME}}", with: Settings.userName)
             + "\n\n# Brief della chiamata (\(brief.kind.title), \(Settings.languageName(for: brief.languageCode)))\n\n"
+            + "Lingua della chiamata: \(Settings.languageName(for: brief.languageCode)). "
+            + "Tutto quello che va a schermo (`ask`, `points`, `phrase`) è in questa lingua.\n\n"
             + brief.body
+        let makeClaude: (Bool) throws -> ClaudeSession = { lean in
+            try ClaudeSession(systemPrompt: system, model: Config.claudeLiveModel, lean: lean)
+        }
         do {
-            let claude = try ClaudeSession(systemPrompt: system, model: Config.claudeLiveModel)
-            let coach = CallCoach(claude: claude)
+            let coach = CallCoach(claude: try makeClaude(true), makeClaude: makeClaude)
             coach.onCard = { [weak self] card in self?.onCard?(card) }
             coach.onStatus = { [weak self] status in self?.onCoachStatus?(status) }
+            coach.onTrouble = { [weak self] trouble in self?.onCoachTrouble?(trouble) }
             self.coach = coach
             coach.start()
             onCoachStatus?("Claude: avvio…")
